@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "kit-vibe-agentique",
+  "description": "Agent Command Center: agents, skills and a security gate for Claude Code.",
+  "owner": {
+    "name": "Chouchoula",
+    "url": "https://github.com/Chouchoula"
+  },
+  "plugins": [
+    {
+      "name": "kit-vibe-agentique",
+      "description": "Agent Command Center: 26 AI agents (dev, design, OWASP ASVS/SAMM/NIST SSDF security), 58 skills incl. Impeccable, UI UX Pro Max, Strix, founder-skill and worldwide payments, a real security gate, automatic user-experience tests, in English and French, for Claude Code, Codex and GitHub Copilot.",
+      "source": "./",
+      "category": "development",
+      "homepage": "https://github.com/Chouchoula/kit-vibe-agentique"
+    }
+  ]
+}

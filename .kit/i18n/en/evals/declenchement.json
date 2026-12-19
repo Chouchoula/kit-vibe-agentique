@@ -1,0 +1,189 @@
+{
+  "$comment": "Triggering tests: realistic request → expected skill. Used by /test-skills and the evaluation-agents-skills skill. Add every real request that was misrouted. Keys stay as in the French file (demande, skill).",
+  "cas": [
+    {
+      "demande": "My home screen looks amateurish, make it look better",
+      "skill": "design-ui-fondamentaux"
+    },
+    {
+      "demande": "Is this grey text readable enough on this blue background?",
+      "skill": "design-ui-fondamentaux"
+    },
+    {
+      "demande": "Build the bottom navigation bar of my Expo app",
+      "skill": "design-mobile-app"
+    },
+    {
+      "demande": "Users abandon the sign-up form, why?",
+      "skill": "design-ux-utilisabilite"
+    },
+    {
+      "demande": "Create a landing page that converts for my online savings group",
+      "skill": "design-web-landing"
+    },
+    {
+      "demande": "Set up the project's colours, fonts and spacing and a dark mode",
+      "skill": "design-system-tokens"
+    },
+    {
+      "demande": "Score this interface out of 100 and tell me what to fix",
+      "skill": "design-critique-audit"
+    },
+    {
+      "demande": "Rewrite the payment error messages",
+      "skill": "ux-writing-microcopy"
+    },
+    {
+      "demande": "Add a small animation when something is added to the cart",
+      "skill": "motion-micro-interactions"
+    },
+    {
+      "demande": "Is this site usable with a keyboard and a screen reader?",
+      "skill": "accessibilite-ux"
+    },
+    {
+      "demande": "Turn this vague idea into a specification with acceptance criteria",
+      "skill": "cadrage-produit"
+    },
+    {
+      "demande": "Break this feature down into steps before coding",
+      "skill": "planification-implementation"
+    },
+    {
+      "demande": "Should we move to microservices or stay with a monolith?",
+      "skill": "architecture-logicielle"
+    },
+    {
+      "demande": "How should I name and version the routes of my REST API?",
+      "skill": "conception-api"
+    },
+    {
+      "demande": "The test crashes with undefined is not a function, find the cause",
+      "skill": "debug-systematique"
+    },
+    {
+      "demande": "Review my diff before I merge",
+      "skill": "revue-code"
+    },
+    {
+      "demande": "Add tests to this payment service",
+      "skill": "tests-qualite"
+    },
+    {
+      "demande": "My page takes 6 seconds to load",
+      "skill": "performance-optimisation"
+    },
+    {
+      "demande": "Rename a column in production without breaking the app",
+      "skill": "migration-donnees"
+    },
+    {
+      "demande": "Prepare the commit and the pull request",
+      "skill": "git-livraison"
+    },
+    {
+      "demande": "Set up deployment with rollback",
+      "skill": "deploiement-exploitation"
+    },
+    {
+      "demande": "Add logs and alerts for production",
+      "skill": "observabilite"
+    },
+    {
+      "demande": "Can a user see another user's orders?",
+      "skill": "api-authentication-authorization"
+    },
+    {
+      "demande": "I pushed my Stripe key to GitHub by mistake",
+      "skill": "secrets-and-credentials"
+    },
+    {
+      "demande": "Do my npm dependencies have known vulnerabilities?",
+      "skill": "dependency-supply-chain"
+    },
+    {
+      "demande": "Do the threat modelling of the payment feature",
+      "skill": "threat-modeling"
+    },
+    {
+      "demande": "Are my Supabase RLS policies correct?",
+      "skill": "database-data-protection"
+    },
+    {
+      "demande": "Write the security audit report",
+      "skill": "security-audit-reporting"
+    },
+    {
+      "demande": "Create an agent that reviews the documentation",
+      "skill": "prompt-context-engineering"
+    },
+    {
+      "demande": "My skill never triggers, test it",
+      "skill": "evaluation-agents-skills"
+    },
+    {
+      "demande": "Split this big project between several agents",
+      "skill": "orchestration-multi-agents"
+    },
+    {
+      "demande": "Check the RLS policies of my Supabase project before going live",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Are my Firestore rules strict enough?",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Audit the guards and DTOs of my NestJS API",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Do my Next.js Server Actions check permissions properly?",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Run a Strix penetration test on my staging environment",
+      "skill": "penetration-testing-with-strix"
+    },
+    {
+      "demande": "Is this finding really critical or am I overrating it?",
+      "skill": "security-audit-reporting"
+    },
+    {
+      "demande": "Add mobile money and card payments to my app",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Which payment aggregator should I choose for customers in China, France and Congo?",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Is my payment webhook route safe?",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Test whether my users will like the app",
+      "skill": "tests-experience-automatiques"
+    },
+    {
+      "demande": "The app was just created, check the experience on a phone and a slow network",
+      "skill": "tests-experience-automatiques"
+    },
+    {
+      "demande": "Why do users uninstall my app after one day?",
+      "skill": "comportement-utilisateurs"
+    },
+    {
+      "demande": "Does my onboarding use deceptive patterns?",
+      "skill": "comportement-utilisateurs"
+    },
+    {
+      "demande": "Would customers buy my offer? Run a buyer panel",
+      "skill": "founder-consumer"
+    },
+    {
+      "demande": "What price should I set from the panel's answers?",
+      "skill": "founder-pricing"
+    }
+  ]
+}

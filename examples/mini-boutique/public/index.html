@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini boutique</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="barre">
+    <h1>Mini boutique</h1>
+    <p class="sous-titre">Exemple du kit vibe agentique · paiement en mode test</p>
+  </header>
+
+  <main id="boutique" aria-live="polite">
+    <section aria-labelledby="titre-produits">
+      <h2 id="titre-produits">Produits</h2>
+      <ul id="produits" class="grille"></ul>
+    </section>
+
+    <section aria-labelledby="titre-panier" class="panier">
+      <h2 id="titre-panier">Votre panier</h2>
+      <p id="panier-vide">Votre panier est vide. Ajoutez un produit pour commencer.</p>
+      <ul id="lignes"></ul>
+      <p class="total">Total : <strong id="total">0 XAF</strong></p>
+      <p class="aide">Le montant final est calculé par le serveur. Aucuns frais cachés.</p>
+      <button id="payer" class="principal" disabled>Payer</button>
+      <p id="message" role="status"></p>
+    </section>
+  </main>
+
+  <main id="paiement" hidden aria-live="polite">
+    <section class="carte">
+      <h2>Paiement (simulateur d'agrégateur)</h2>
+      <p>Dans une vraie application, vous approuveriez la demande sur votre téléphone (mobile money) ou sur la page de l'agrégateur (carte, portefeuille).</p>
+      <p class="total">Montant : <strong id="montant-paiement"></strong></p>
+      <div class="actions">
+        <button id="approuver" class="principal">Approuver le paiement</button>
+        <button id="refuser" class="secondaire">Refuser</button>
+      </div>
+      <p id="etat" role="status"></p>
+      <a id="retour" href="/" hidden>Retour à la boutique</a>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

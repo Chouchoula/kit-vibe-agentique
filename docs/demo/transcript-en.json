@@ -1,0 +1,82 @@
+{
+  "project": "my-app",
+  "steps": [
+    {
+      "kind": "note",
+      "cmd": "Install the kit in your project (one command)",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "npx kit-vibe-agentique init --lang en",
+      "out": [
+        "\u001b[32m✔\u001b[0m 707 file(s) installed in ~/my-app",
+        "\u001b[36m•\u001b[0m Security profile: security/security-profile.json",
+        "\u001b[36m•\u001b[0m Next step: open the project in your AI tool and run the /start command."
+      ],
+      "code": 0
+    },
+    {
+      "kind": "note",
+      "cmd": "An AI agent tries something dangerous… the hook says no",
+      "out": []
+    },
+    {
+      "kind": "agent",
+      "cmd": "cat .env",
+      "out": [
+        "Refused by the kit's security hook: reading a .env file. If it is really needed, ask the user to run it themselves."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "agent",
+      "cmd": "git push --force origin main",
+      "out": [
+        "Refused by the kit's security hook: git push --force (rewrites remote history). If it is really needed, ask the user to run it themselves."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "note",
+      "cmd": "/security-audit found a live Stripe key committed in src/config.js",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "node .kit/kit.mjs gate",
+      "out": [
+        "",
+        "\u001b[1mSecurity gate — profile L2 (Hardened)\u001b[0m",
+        "\u001b[31m✖\u001b[0m SEC-001 — Stripe secret key committed in src/config.js [secret_exposure → block] (secrets-auditor)",
+        "\u001b[31m✖\u001b[0m Release BLOCKED: 1 blocking finding(s). Fix them, mark them \"false_positive\" after checking, or document an approved exception in security/findings.json."
+      ],
+      "code": 1
+    },
+    {
+      "kind": "agent",
+      "cmd": "git push origin main",
+      "out": [
+        "Release blocked by the security gate (profile L2):",
+        "- SEC-001 : Stripe secret key committed in src/config.js (secret_exposure → block)",
+        "Run \"node .kit/kit.mjs gate\" for details."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "note",
+      "cmd": "Key revoked and moved to .env, finding fixed: the gate opens",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "node .kit/kit.mjs gate",
+      "out": [
+        "",
+        "\u001b[1mSecurity gate — profile L2 (Hardened)\u001b[0m",
+        "\u001b[32m✔\u001b[0m No blocking finding (0 warning(s)). The gate does not guarantee the absence of vulnerabilities."
+      ],
+      "code": 0
+    }
+  ]
+}

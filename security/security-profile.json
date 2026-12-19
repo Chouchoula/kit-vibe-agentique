@@ -1,0 +1,37 @@
+{
+  "profile": "L2",
+  "label": "Renforcé",
+  "usage": "Application publique avec comptes, données personnelles ou transactions",
+  "frameworks": {
+    "asvs": "5.0.0",
+    "asvs_level": "L2",
+    "samm": "2.0",
+    "ssdf": "1.1"
+  },
+  "authorization": {
+    "active_testing": false,
+    "environment": "",
+    "scope": [],
+    "approved_by": "",
+    "expires": "",
+    "note": "Tests actifs (DAST, fuzzing, intrusion) interdits tant que active_testing=false. Renseigner environnement (préproduction, jamais production), scope (hôtes exacts, et \"code\" pour autoriser l'analyse Strix du code source), approved_by et expires."
+  },
+  "release_gates": {
+    "secret_exposure": "block",
+    "critical_confirmed": "block",
+    "high_confirmed": "block",
+    "potential_critical": "warn",
+    "exceptions_require_human_approval": true
+  },
+  "required_checks": [
+    "modele-de-menaces",
+    "secrets",
+    "dependances",
+    "sast",
+    "api-authentification-autorisation",
+    "base-de-donnees",
+    "dast-passif-autorise",
+    "rapport-et-retests"
+  ],
+  "updated_at": "2026-12-18"
+}

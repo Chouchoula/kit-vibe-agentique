@@ -1,0 +1,82 @@
+{
+  "project": "my-app",
+  "steps": [
+    {
+      "kind": "note",
+      "cmd": "Installer le kit dans ton projet (une commande)",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "npx kit-vibe-agentique init",
+      "out": [
+        "\u001b[32m✔\u001b[0m 707 fichier(s) installé(s) dans ~/my-app",
+        "\u001b[36m•\u001b[0m Profil sécurité : security/security-profile.json",
+        "\u001b[36m•\u001b[0m Étape suivante : ouvre le projet dans ton outil IA et lance la commande /demarrer."
+      ],
+      "code": 0
+    },
+    {
+      "kind": "note",
+      "cmd": "Un agent IA tente une action dangereuse… le hook refuse",
+      "out": []
+    },
+    {
+      "kind": "agent",
+      "cmd": "cat .env",
+      "out": [
+        "Refusé par le hook de sécurité du kit : lecture d'un fichier .env. Si c'est nécessaire, demande à l'utilisateur de l'exécuter lui-même."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "agent",
+      "cmd": "git push --force origin main",
+      "out": [
+        "Refusé par le hook de sécurité du kit : git push --force (réécriture de l'historique distant). Si c'est nécessaire, demande à l'utilisateur de l'exécuter lui-même."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "note",
+      "cmd": "/audit-securite a trouvé une clé Stripe réelle dans src/config.js",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "node .kit/kit.mjs gate",
+      "out": [
+        "",
+        "\u001b[1mPorte de sécurité — profil L2 (Renforcé)\u001b[0m",
+        "\u001b[31m✖\u001b[0m SEC-001 — Clé secrète Stripe enregistrée dans src/config.js [secret_exposure → block] (secrets-auditor)",
+        "\u001b[31m✖\u001b[0m Livraison BLOQUÉE : 1 constat(s) bloquant(s). Corriger, marquer « false_positive » après vérification, ou documenter une exception approuvée dans security/findings.json."
+      ],
+      "code": 1
+    },
+    {
+      "kind": "agent",
+      "cmd": "git push origin main",
+      "out": [
+        "Livraison bloquée par la porte de sécurité (profil L2) :",
+        "- SEC-001 : Clé secrète Stripe enregistrée dans src/config.js (secret_exposure → block)",
+        "Lancer « node .kit/kit.mjs gate » pour le détail."
+      ],
+      "code": 2
+    },
+    {
+      "kind": "note",
+      "cmd": "Clé révoquée et déplacée dans .env, constat corrigé : la porte s'ouvre",
+      "out": []
+    },
+    {
+      "kind": "shell",
+      "cmd": "node .kit/kit.mjs gate",
+      "out": [
+        "",
+        "\u001b[1mPorte de sécurité — profil L2 (Renforcé)\u001b[0m",
+        "\u001b[32m✔\u001b[0m Aucun constat bloquant (0 avertissement(s)). La porte ne garantit pas l'absence de vulnérabilité."
+      ],
+      "code": 0
+    }
+  ]
+}

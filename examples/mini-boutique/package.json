@@ -1,0 +1,19 @@
+{
+  "name": "mini-boutique",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application d'exemple du kit vibe agentique : boutique avec paiement via agrégateur (simulateur). Aucune dépendance pour la lancer ; Playwright en option pour les parcours par profil.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/app.mjs",
+    "test": "node --test tests/app.test.mjs",
+    "test:ux": "APP_URL=http://localhost:3123 playwright test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

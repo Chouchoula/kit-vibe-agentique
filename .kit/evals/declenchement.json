@@ -1,0 +1,189 @@
+{
+  "$comment": "Tests de déclenchement : demande réaliste → skill attendue. Utilisé par /tester-skills et la skill evaluation-agents-skills. Ajouter chaque demande réelle mal orientée.",
+  "cas": [
+    {
+      "demande": "Mon écran d'accueil fait amateur, rends-le plus beau",
+      "skill": "design-ui-fondamentaux"
+    },
+    {
+      "demande": "Le texte gris est-il assez lisible sur ce fond bleu ?",
+      "skill": "design-ui-fondamentaux"
+    },
+    {
+      "demande": "Fais la barre de navigation du bas de mon application Expo",
+      "skill": "design-mobile-app"
+    },
+    {
+      "demande": "Les utilisateurs abandonnent le formulaire d'inscription, pourquoi ?",
+      "skill": "design-ux-utilisabilite"
+    },
+    {
+      "demande": "Crée une page d'accueil qui convertit pour ma tontine en ligne",
+      "skill": "design-web-landing"
+    },
+    {
+      "demande": "Mets en place les couleurs, polices et espacements du projet et un mode sombre",
+      "skill": "design-system-tokens"
+    },
+    {
+      "demande": "Note cette interface sur 100 et dis-moi quoi corriger",
+      "skill": "design-critique-audit"
+    },
+    {
+      "demande": "Réécris les messages d'erreur du paiement",
+      "skill": "ux-writing-microcopy"
+    },
+    {
+      "demande": "Ajoute une petite animation quand on ajoute au panier",
+      "skill": "motion-micro-interactions"
+    },
+    {
+      "demande": "Ce site est-il utilisable au clavier et avec un lecteur d'écran ?",
+      "skill": "accessibilite-ux"
+    },
+    {
+      "demande": "Transforme cette idée floue en spécification avec critères d'acceptation",
+      "skill": "cadrage-produit"
+    },
+    {
+      "demande": "Découpe cette fonctionnalité en étapes avant de coder",
+      "skill": "planification-implementation"
+    },
+    {
+      "demande": "Faut-il passer en microservices ou rester en monolithe ?",
+      "skill": "architecture-logicielle"
+    },
+    {
+      "demande": "Comment nommer et versionner les routes de mon API REST ?",
+      "skill": "conception-api"
+    },
+    {
+      "demande": "Le test plante avec undefined is not a function, trouve la cause",
+      "skill": "debug-systematique"
+    },
+    {
+      "demande": "Relis mon diff avant que je fusionne",
+      "skill": "revue-code"
+    },
+    {
+      "demande": "Ajoute des tests à ce service de paiement",
+      "skill": "tests-qualite"
+    },
+    {
+      "demande": "Ma page met 6 secondes à charger",
+      "skill": "performance-optimisation"
+    },
+    {
+      "demande": "Renomme une colonne en production sans casser l'application",
+      "skill": "migration-donnees"
+    },
+    {
+      "demande": "Prépare le commit et la pull request",
+      "skill": "git-livraison"
+    },
+    {
+      "demande": "Mets en place le déploiement avec retour arrière",
+      "skill": "deploiement-exploitation"
+    },
+    {
+      "demande": "Ajoute des journaux et des alertes pour la production",
+      "skill": "observabilite"
+    },
+    {
+      "demande": "Est-ce qu'un utilisateur peut voir les commandes d'un autre ?",
+      "skill": "api-authentication-authorization"
+    },
+    {
+      "demande": "J'ai poussé ma clé Stripe sur GitHub par erreur",
+      "skill": "secrets-and-credentials"
+    },
+    {
+      "demande": "Mes dépendances npm ont-elles des failles connues ?",
+      "skill": "dependency-supply-chain"
+    },
+    {
+      "demande": "Fais la modélisation des menaces de la fonction de paiement",
+      "skill": "threat-modeling"
+    },
+    {
+      "demande": "Mes politiques RLS Supabase sont-elles correctes ?",
+      "skill": "database-data-protection"
+    },
+    {
+      "demande": "Rédige le rapport d'audit de sécurité",
+      "skill": "security-audit-reporting"
+    },
+    {
+      "demande": "Crée un agent qui relit la documentation",
+      "skill": "prompt-context-engineering"
+    },
+    {
+      "demande": "Ma skill ne se déclenche jamais, teste-la",
+      "skill": "evaluation-agents-skills"
+    },
+    {
+      "demande": "Répartis ce gros chantier entre plusieurs agents",
+      "skill": "orchestration-multi-agents"
+    },
+    {
+      "demande": "Vérifie les politiques RLS de mon projet Supabase avant la mise en ligne",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Mes règles Firestore sont-elles assez strictes ?",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Audite les gardes et les DTO de mon API NestJS",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Est-ce que mes Server Actions Next.js vérifient bien les droits ?",
+      "skill": "securite-par-technologie"
+    },
+    {
+      "demande": "Lance un test d'intrusion Strix sur ma préproduction",
+      "skill": "penetration-testing-with-strix"
+    },
+    {
+      "demande": "Ce constat est-il vraiment critique ou je le surévalue ?",
+      "skill": "security-audit-reporting"
+    },
+    {
+      "demande": "Ajoute le paiement par mobile money et carte à mon application",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Quel agrégateur de paiement choisir pour des clients en Chine, en France et au Congo ?",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Ma route webhook de paiement est-elle sûre ?",
+      "skill": "paiements-agregateurs"
+    },
+    {
+      "demande": "Teste si mes utilisateurs vont aimer l'application",
+      "skill": "tests-experience-automatiques"
+    },
+    {
+      "demande": "L'app vient d'être créée, vérifie l'expérience sur téléphone et réseau lent",
+      "skill": "tests-experience-automatiques"
+    },
+    {
+      "demande": "Pourquoi les utilisateurs désinstallent mon application après un jour ?",
+      "skill": "comportement-utilisateurs"
+    },
+    {
+      "demande": "Mon onboarding utilise-t-il des motifs trompeurs ?",
+      "skill": "comportement-utilisateurs"
+    },
+    {
+      "demande": "Est-ce que des clients achèteraient mon offre ? Fais un panel d'acheteurs",
+      "skill": "founder-consumer"
+    },
+    {
+      "demande": "Quel prix fixer d'après les réponses du panel ?",
+      "skill": "founder-pricing"
+    }
+  ]
+}

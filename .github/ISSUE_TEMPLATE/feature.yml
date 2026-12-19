@@ -1,0 +1,21 @@
+name: Idée / Feature request
+description: Proposer un agent, une skill, une commande ou une amélioration
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options: [Agent, Skill, Commande / Command, CLI, Porte de sécurité / Security gate, Documentation, Autre / Other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Quel problème cela résout-il ? / What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition / Proposal

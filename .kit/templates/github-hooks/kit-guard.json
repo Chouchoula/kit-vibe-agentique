@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "matcher": "Bash",
+        "cwd": ".",
+        "bash": "node .kit/hooks/guard.mjs --format copilot",
+        "powershell": "node .kit/hooks/guard.mjs --format copilot",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

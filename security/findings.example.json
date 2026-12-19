@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "project": "mon-projet",
+  "updated_at": "2026-12-18",
+  "findings": [
+    {
+      "id": "SEC-001",
+      "title": "Accès aux commandes d'autres clients (IDOR)",
+      "severity": "high",
+      "status": "confirmed",
+      "category": "authz",
+      "location": "src/orders/orders.controller.ts:42",
+      "evidence": "findOne(id) sans filtre sur l'utilisateur connecté",
+      "impact": "Lecture des commandes et adresses de tous les clients",
+      "asvs": [
+        "V8.2.2"
+      ],
+      "cwe": "CWE-639",
+      "recommendation": "Filtrer par userId et centraliser la politique d'accès",
+      "retest": "Test d'intégration : l'utilisateur B reçoit 404 sur la commande de A"
+    },
+    {
+      "id": "SEC-002",
+      "title": "Absence de limitation de débit sur la connexion",
+      "severity": "medium",
+      "status": "accepted",
+      "category": "authn",
+      "location": "src/auth/auth.controller.ts:18",
+      "recommendation": "Limiteur 5 tentatives/minute par compte et par adresse IP",
+      "exception": {
+        "approved_by": "Responsable produit",
+        "justification": "Pare-feu applicatif de l'hébergeur actif en attendant le correctif",
+        "compensating_controls": "Règle WAF 10 requêtes/minute sur /auth/login",
+        "expires": "2027-02-15"
+      }
+    },
+    {
+      "id": "sarif:gitleaks:generic-api-key:test/fixtures/fake.env:3",
+      "title": "Clé factice de test détectée par gitleaks",
+      "severity": "info",
+      "status": "false_positive",
+      "category": "secret",
+      "location": "test/fixtures/fake.env:3",
+      "recommendation": "Valeur factice vérifiée manuellement le 2026-12-18",
+      "controle": "test/fixtures/fake.env:3 — valeur factice « EXAMPLE_KEY_0000 », fichier chargé uniquement par la suite de tests, absent du build",
+      "contre_preuve": "Recherche de la même valeur dans src/, .github/ et la configuration de déploiement : aucune occurrence.",
+      "confiance": "haute"
+    }
+  ]
+}

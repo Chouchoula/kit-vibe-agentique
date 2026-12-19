@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+security/reports/*.sarif
+security/reports/*.json
+security/findings.json
+
+# Strix : rapports avec preuves d'exploitation, et fichiers d'instructions pouvant contenir des comptes de test
+strix_runs/
+.strix/
+
+# Tests d experience
+ux/panel/
+test-results/
+playwright-report/

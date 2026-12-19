@@ -1,0 +1,172 @@
+# Changelog
+
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : [SemVer](https://semver.org/lang/fr/).
+
+## [Non publié]
+
+## [4.6.0] — 2026-12-19
+Application d'exemple, comportement des utilisateurs et tests d'expérience automatiques.
+
+### Ajouté
+- **Application d'exemple** `examples/mini-boutique` (sans dépendance) : boutique avec paiement via un simulateur d'agrégateur (montant calculé par le serveur, notification signée et relue, idempotence), 7 tests, exercice « casser exprès » documenté en français et en anglais.
+- **Skill `comportement-utilisateurs`** (français et anglais) : ce que les utilisateurs aiment et ce qui les fait partir, transformé en exigences vérifiables ; principes psychologiques et seuils ; liste de contrôle des motifs trompeurs ; sources (livres, sites, vidéos) vérifiées le 19 décembre 2026.
+- **Skill `tests-experience-automatiques`** (français et anglais) : scanner d'expérience, modèle Playwright de parcours par profil d'utilisateur, script `panel-utilisateurs.mjs` (cartes profil × tâche déterministes, consignes pour sous-agents, vérification et bilan).
+- **Agent `testeur-experience`** et commande `/tester-experience` (`/test-experience` en anglais). L'orchestrateur, `/implementer` et `/livrer` le lancent automatiquement après la création ou la modification d'une app, d'un écran, d'un parcours ou d'un paiement.
+- **Commande `node .kit/kit.mjs ux`** : scanner d'expérience intégré, sans dépendance (10 règles : zoom bloqué, viewport, langue, texte alternatif, libellés, formulaire long, notification à l'ouverture, case précochée, fausse urgence, culpabilisation) ; `--strict` renvoie 1 en cas de constat bloquant.
+- Skills tierces `founder-consumer` (panel de 100 acheteurs simulés) et `founder-pricing` (fourchette de prix Van Westendorp) de [founder-skill](https://github.com/Jakeschincariol/founder-skill) par Jake Schincariol, MIT, intégrées sans modification (commit `fd9385b`).
+- **Plugin Claude Code** : `.claude-plugin/plugin.json` et `marketplace.json`, générés par `kit build` ; installation par `/plugin install kit-vibe-agentique --marketplace Chouchoula/kit-vibe-agentique`. Validé avec `claude plugin validate` (Claude Code 2.1.353) et installé avec succès ; le hook du plugin applique le garde-fou même dans un projet sans le kit.
+- Image de partage `docs/assets/social-preview.png` (1280 × 640) pour GitHub.
+- 4 tests (scanner d'expérience, panel, agent et skills tierces, application d'exemple).
+- L'application d'exemple embarque les 7 parcours Playwright par profil (`npm run test:ux`, facultatif), vérifiés avec Playwright 1.66.1 et Chrome.
+
+### Corrigé
+- Modèle Playwright : un appareil complet (`devices['Pixel 7']`) ne peut pas être utilisé dans un groupe de tests ; le type de navigateur est retiré.
+- Application d'exemple : icône ajoutée (le `favicon.ico` manquant provoquait une erreur 404 détectée par les parcours).
+- Scanner de paiements : reconnaît les noms français (`creerPaiement`, montant lu dans `demande.montant`) et les intégrations génériques (« agrégateur », « mobile money »), qui échappaient à PAY004.
+
+## [4.5.0] — 2026-12-19
+Paiements dans le monde entier via agrégateurs, garde-fou étendu à Copilot, scanners sans installation.
+
+### Ajouté
+- Skill `paiements-agregateurs` (français et anglais) : uniquement des agrégateurs (Stripe, Adyen, PayPal, Checkout.com, Flutterwave, Paystack, pawaPay, CinetPay, dLocal, Antom/Alipay+, Razorpay, Xendit, Mercado Pago, Mollie…), jamais d'opérateur intégré en direct ; architecture serveur, 10 règles de sécurité, mobile money asynchrone, achats intégrés des stores. Références : agrégateurs par région (vérifiés le 19 décembre 2026), vérification des notifications par agrégateur, règles App Store et Google Play. Rattachée à `developpeur-backend-api`, `developpeur-frontend-mobile` et `api-security-auditor`.
+- Scanner intégré `paiements` lancé par `node .kit/kit.mjs scan` (sans dépendance, rapport SARIF lu par la porte) : PAY001 clé secrète dans le code client et PAY002 secret dans une variable publique (bloquants), PAY003 notification sans vérification, PAY004 montant fourni par le client, PAY005 absence d'idempotence (indices à confirmer).
+- Copilot : hook de dépôt `.github/hooks/kit-guard.json` (installé par `init`) et hooks propres aux agents en lecture seule dans `.github/agents/*.agent.md`. Le hook lit les deux formats d'entrée de Copilot et répond par une décision JSON `deny`. Un agent Copilot en lecture seule ne peut plus lancer Strix, écrire un fichier ou modifier Git.
+- `kit scan` utilise l'image Docker officielle d'un scanner absent (projet monté en lecture seule, gitleaks sans réseau) ; `--docker`, `--no-docker`, images épinglables par `KIT_IMAGE_*`. `doctor` l'indique.
+- La porte signale aussi les constats ouverts qui ne bloquent pas au niveau choisi.
+- 5 tests (hooks Copilot, images Docker, scanner de paiements, blocage par la porte).
+
+## [4.4.0] — 2026-12-19
+Version anglaise complète du kit, et paquet npm prêt à publier.
+
+### Paquet npm
+- `npx kit-vibe-agentique init [--lang en]` : installation en une commande. Sans dossier, `init` équipe le dossier courant.
+- Installé par npm, le kit ne réécrit plus son propre dossier s'il est déjà synchronisé (installation globale en lecture seule possible).
+- `files` complété (CHANGELOG, README.fr), description anglaise, `prepublishOnly` qui lance build, validate et tests.
+- Guide `docs/PUBLISHING.md` (publication avec le compte npm de l'utilisateur, versions suivantes, publication de confiance depuis GitHub).
+- 2 tests (installation dans le dossier courant, contenu du paquet).
+
+### Démo animée
+- `docs/assets/demo.gif` (anglais) et `docs/assets/demo-fr.gif` (français) en tête des README : le hook refuse `cat .env` et `git push --force`, la porte bloque `git push` à cause d'une clé Stripe enregistrée dans le code, puis s'ouvre une fois la clé révoquée. Vraie sortie du kit, rejouée par `docs/demo/run-demo.py` et dessinée par `docs/demo/render-gif.py` (Pillow), régénérable.
+- Messages du hook, de la porte de sécurité et de l'installation dans la langue du projet (`kit.config.json`) ; libellés anglais des niveaux (Essential, Hardened, Critical).
+- `FORCE_COLOR` active les couleurs du CLI hors terminal (CI, captures).
+
+### Corrigé (révélé par la démo)
+- Le hook ne reconnaissait pas `cat .env` comme lecture d'un fichier `.env` : la commande n'était bloquée que par hasard, par la règle sur `env`, avec un message faux. Les deux règles sont corrigées (`cat .env`, `cat ./.env`, `less .env.production` bloqués pour la bonne raison ; `cat README.env.md` ou `--env prod` permis) et couvertes par un test.
+
+### Ajouté
+- `.kit/i18n/en/` : traduction anglaise des 25 agents, des 15 commandes (noms anglais : `/start`, `/plan`, `/implement`, `/review`, `/ship`, `/status`, `/security-audit`, `/fix-security`, `/design-critique`, `/polish`, `/test-skills`, `/improve-agent`…), des 40 skills du kit (et de leurs fichiers `references/`), d'`AGENTS.md`, de `CLAUDE.md` et des 37 cas de déclenchement. Les identifiants des agents et des skills sont identiques dans les deux langues.
+- Option `--lang fr|en` pour `kit init`, `install.sh` et `install.ps1` (`-Lang`). Le choix est mémorisé dans `kit.config.json` et conservé par `--update`.
+- Pied de page commun des agents (règles, fin de réponse obligatoire) généré dans la langue choisie.
+- `validate` vérifie dans le dépôt du kit que chaque agent, commande, skill, référence et cas de test existe en anglais avec les mêmes réglages (catégorie, accès, skills, agent lié, `$ARGUMENTS`).
+- 3 tests (installation anglaise de bout en bout, conservation des fichiers de l'utilisateur, complétude des traductions).
+
+### Corrigé
+- `kit build` lancé dans un projet supprimait tout le contenu de `.claude/agents`, `.claude/commands`, `.github/agents`, `.github/prompts`, `.codex/agents` et `.claude/skills`, y compris les agents et commandes créés par l'utilisateur. Seuls les fichiers portant la marque « Fichier généré » / « Generated from » (et les skills du kit) sont désormais remplacés.
+- `validate` reconnaît aussi « Use for / before / after / during / only » comme indication de quand utiliser une skill.
+
+## [4.3.1] — 2026-12-18
+Corrections du verrou Strix après relecture.
+
+### Corrigé
+- Contournements fermés : Strix est maintenant détecté derrière `sudo`, `env`, `timeout`, `nohup`, `pipx run strix-agent`, `uvx`, `python -m strix`, un chemin absolu et un sous-shell `sh -c "…"`.
+- Faux positifs supprimés : seule la position de commande compte (`grep strix`, `ls strix_runs` ou la lecture d'une skill Strix ne sont plus bloqués) ; le contrôle des identifiants dans `--instruction` repère des valeurs (`password: …`, `email / motdepasse`, jeton Bearer, clés `sk-`, `ghp_`, `AKIA…`, JWT) et non les mots du sujet (« tester la réinitialisation du mot de passe » reste permis).
+- Codex et Copilot n'ont pas de hook : nouvelle commande `node .kit/kit.mjs strix -- <arguments>` qui applique les mêmes contrôles avant de lancer Strix, utilisée par `dast-pentest-auditor` sur les trois plateformes.
+- `strix_runs/` (preuves d'exploitation) et `.strix/` (instructions avec comptes de test) ajoutés au `.gitignore` du kit et des projets installés.
+- `validate` n'exige plus `README.md` ni `LICENSE` dans les projets des utilisateurs (seulement dans le dépôt du kit).
+
+### Ajouté
+- `doctor` signale Strix et Docker (facultatifs, jamais lancés automatiquement).
+- 2 tests (contournements et faux positifs, commande `kit strix` de bout en bout avec un faux binaire).
+- `install.sh` : constructions `A && B || C` remplacées par des `if` (shellcheck sans aucune remarque).
+
+## [4.3.0] — 2026-12-18
+Intégration de Strix (tests d'intrusion par agents IA) sous verrou d'autorisation, et méthodes d'analyse de sécurité renforcées. Sources : `docs/SOURCES-APPRENTISSAGE.md`.
+
+### Ajouté
+- 9 skills publiques de Strix (usestrix, Apache-2.0, commit `352d8da`) intégrées sans modification avec leur licence ; manifeste `.kit/vendor.json` et `THIRD_PARTY_NOTICES.md` à jour.
+- Verrou Strix dans le hook `guard.mjs` : refus sans autorisation valide du profil (actif, périmètre, approbateur, date non dépassée, environnement autre que production), cibles hors `scope`, absence de `-n` ou de `--max-budget`, identifiants dans la commande, paiement (`strix cloud billing`), création de jetons et envoi du code source sans revue. L'analyse du code exige `"code"` dans `scope` et n'est jamais lancée par un agent en lecture seule (montage en écriture).
+- Commande `node .kit/kit.mjs strix-import` : copie le SARIF du dernier run vers `security/reports/strix.sarif`, refuse un run incomplet sauf `--partiel`. Les failles Strix comptent comme confirmées dans la porte.
+- Référence `calibration-et-cloture.md` (skill `security-audit-reporting`) : trois états de clôture, plaidoyer de l'autre camp, grille de gravité, liste de contrôle élevé/critique.
+- Référence `verification-des-correctifs.md` (skill `security-findings-remediation`) : invariant, inventaire de couverture, cinq portes de vérification.
+- Skill `securite-par-technologie` : points de contrôle Supabase, Firebase, NestJS et Next.js, rattachée aux auditeurs base de données, API et SAST.
+- 6 cas de déclenchement et 4 tests (verrou Strix, import SARIF, intégrité des skills tierces).
+
+### Modifié
+- `dast-pentest-auditor` : procédure Strix (vérification, cibles web, lecture des rapports et de `run.json`, import, retest).
+- `security-remediator` : skill `fix-security-vulnerabilities-with-strix`.
+- La porte ignore les résultats SARIF dont le `kind` n'est pas `fail` (couverture, revue).
+- `validate` avertit quand un constat `false_positive` n'a pas de champ `controle`.
+- `.claude/settings.json` : confirmation demandée avant toute commande `strix cloud`.
+
+## [4.2.0] — 2026-12-18
+Améliorations tirées de 9 vidéos (Anthropic, Steve Schoger, Kole Jain, Laws of UX, uxpeak) et de 4 leçons Claude Academy. Sources : `docs/SOURCES-APPRENTISSAGE.md`.
+
+### Ajouté
+- Section « Fin de réponse » obligatoire pour les 25 agents : obstacles rencontrés, non vérifié, prochaine étape.
+- Descriptions d'agents qui précisent ce que l'agent principal doit leur transmettre.
+- Règle de décision et anti-modèles de délégation dans `orchestrateur`.
+- Script `design-ui-fondamentaux/scripts/contraste.mjs` : contraste WCAG exact et couleur conforme la plus proche.
+- Fichier de référence `recettes-visuelles.md` (couleur, typographie, formulaires, boutons, ombres, images, tableaux, mode sombre).
+- Skill `evaluation-agents-skills`, tests de déclenchement `.kit/evals/declenchement.json`, commandes `/tester-skills` et `/ameliorer-agent`.
+- Validateur : descriptions sans « quand l'utiliser », descriptions trop proches, scripts non exécutables, tests de déclenchement invalides.
+
+### Modifié
+- `prompt-context-engineering` réécrite : quand créer un agent, format de sortie, obstacles, outils limités, chargement progressif, scripts comme outils.
+- `design-mobile-app` : barre de navigation du bas, une tâche par écran, feuilles du bas, gestes, deux types d'états vides.
+- `design-ux-utilisabilite` : 11 lois de l'UX supplémentaires et signifiants.
+- `design-critique-audit`, `design-system-tokens`, `accessibilite-ux`, `qa-test` enrichis.
+
+## [4.1.0] — 2026-12-18
+Équipe design et skills de design de référence.
+
+### Ajouté
+- Équipe design (6 agents) : `directeur-artistique`, `designer-ux`, `designer-ui`, `designer-mobile`, `redacteur-ux`, `auditeur-design` (lecture seule).
+- 8 skills design originales : `design-ui-fondamentaux`, `design-ux-utilisabilite`, `design-mobile-app`, `design-web-landing`, `design-system-tokens`, `design-critique-audit`, `ux-writing-microcopy`, `motion-micro-interactions`.
+- 4 skills tierces intégrées sans modification, licences conservées : Impeccable (Apache-2.0), UI UX Pro Max (MIT), frontend-design d'Anthropic (Apache-2.0), web-design-guidelines de Vercel (MIT). Versions figées dans `.kit/vendor.json`, notices dans `THIRD_PARTY_NOTICES.md`.
+- Variantes Claude Code de skills tierces (`.kit/overrides/claude-skills`), utilisées automatiquement par `build`.
+- Commandes `/design`, `/design-system`, `/polir`, `/critique-design`.
+- `docs/DESIGN-RESSOURCES.md` : livres, chaînes et référentiels recommandés.
+
+### Modifié
+- `orchestrateur` route le travail visuel vers l'équipe design et fait noter les interfaces par `auditeur-design`.
+- Le lecteur d'en-têtes YAML accepte les objets imbriqués et les textes multilignes (skills tierces).
+- `validate` exige une licence pour chaque skill tierce déclarée.
+
+## [4.0.0] — 2026-12-18
+Refonte complète : source unique, sécurité réellement appliquée, multi-plateforme.
+
+### Ajouté
+- CLI sans dépendance `.kit/kit.mjs` (« Agent Command Center ») : `status`, `doctor`, `init`, `security`, `scan`, `gate`, `build`, `validate`.
+- Source unique des agents (`.kit/agents/`) et des commandes (`.kit/commands/`), générées vers Claude Code, Codex et GitHub Copilot.
+- Porte de livraison sécurité : lecture de `security/findings.json` et des rapports SARIF, règles par niveau, exceptions approuvées et datées.
+- Hook Claude Code `.kit/hooks/guard.mjs` : refus des commandes destructrices et de la lecture de secrets, porte de sécurité avant `git push` / publication / déploiement, mode lecture seule pour les agents d'audit.
+- `.claude/settings.json` : lecture des `.env` et clés interdite, `git push --force` refusé, actions sensibles soumises à confirmation.
+- Workflow `kit-security-gate.yml` (Gitleaks, Semgrep, OSV-Scanner, porte) installé dans les projets.
+- 9 commandes : `/demarrer`, `/planifier`, `/implementer`, `/revue`, `/debug`, `/audit-securite`, `/corriger-securite`, `/livrer`, `/statut`.
+- 5 skills : `conception-api`, `accessibilite-ux`, `performance-optimisation`, `observabilite`, `migration-donnees`.
+- Modèle de rapport d'audit, exemple de `findings.json`, exemple de rapport.
+- Installateurs `install.sh` (macOS, Linux, Git Bash) et `install.ps1` (Windows) avec installation dans un projet sans écrasement ; `verify` et `update` pour les deux systèmes.
+- CI du kit (Linux, macOS, Windows ; Node 18, 20, 22) et 20 tests automatiques.
+- README anglais et français, licence MIT, guide de contribution, politique de sécurité, modèles d'issues et de pull request.
+
+### Modifié
+- Les 19 agents ont désormais chacun leur mission, leur méthode, leur livrable et leurs limites (les 10 agents sécurité partageaient auparavant le même texte).
+- Les agents d'audit et de revue sont réellement en lecture seule : liste d'outils Claude Code, `disallowedTools`, `sandbox_mode = "read-only"` pour Codex, outils restreints pour Copilot.
+- Les 25 skills existantes ont été réécrites et enrichies.
+- Connect Tool devient facultatif (`--with-connect-tool`) : refuser uv ou OpenCLI n'empêche plus l'installation.
+- Le profil sécurité inclut l'autorisation de tests actifs structurée (environnement, périmètre, approbateur, expiration) et les contrôles requis par niveau.
+
+### Corrigé
+- Les 12 skills sécurité n'avaient pas d'en-tête YAML `name`/`description` et n'étaient pas détectées.
+- Claude Code ne lit pas `.agents/skills` : les skills sont maintenant copiées dans `.claude/skills`.
+- `verify.ps1` commençait par un caractère `\` parasite ; la variable `$profile` masquait la variable automatique PowerShell.
+- `install.ps1` : `Has 'winget' -and (Ask …)` passait `-and` comme argument à la fonction.
+- L'installateur annonçait « 13 Skills » ; l'inventaire ne listait ni les agents ni les skills sécurité.
+- `install.sh` ne fonctionnait pas sans PowerShell (macOS, Linux).
+
+### Supprimé
+- `security/set-security-level.ps1` et `security/check-security-tools.ps1`, remplacés par `node .kit/kit.mjs security` et `node .kit/kit.mjs doctor`.
+- `docs/INVENTORY.txt`, remplacé par `docs/INVENTORY.md` généré automatiquement.
+
+## [3.0.0] — 2026-12-18
+- Version initiale « Agent Command Center » : skills de développement et de sécurité, profils d'agents pour trois outils, intégration Connect Tool.

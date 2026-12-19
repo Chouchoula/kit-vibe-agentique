@@ -1,0 +1,69 @@
+# Porte de sécurité du kit-vibe-agentique : secrets, SAST, dépendances, puis décision selon security/security-profile.json.
+name: kit-security-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kit-security-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Préparer le dossier des rapports
+        run: mkdir -p security/reports
+
+      - name: Secrets (Gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:latest \
+            detect --no-git --source /repo --redact --exit-code 0 \
+            --report-format sarif --report-path /repo/security/reports/gitleaks.sarif
+
+      - name: Analyse statique (Semgrep)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest \
+            semgrep scan --config p/default --metrics off --sarif \
+            --output /src/security/reports/semgrep.sarif --exclude security/reports || true
+
+      - name: Dépendances (OSV-Scanner)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:latest \
+            scan source -r /src --format sarif --output /src/security/reports/osv-scanner.sarif || true
+
+      - name: Porte de livraison
+        run: node .kit/kit.mjs gate
+
+      - name: Publier les résultats dans l'onglet Security
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: security/reports
+          category: kit-security-gate
+
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-securite
+          path: security/reports/*.sarif
+          if-no-files-found: ignore
+          retention-days: 14

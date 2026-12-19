@@ -1,0 +1,151 @@
+{
+  "$comment": "Skills tierces intégrées telles quelles, à une version figée. Ne pas les modifier : mettre à jour depuis la source puis relancer « node .kit/kit.mjs build ».",
+  "skills": [
+    {
+      "name": "impeccable",
+      "source": "https://github.com/pbakaus/impeccable",
+      "path": ".agents/skills/impeccable",
+      "claude_variant": ".claude/skills/impeccable (copié dans .kit/overrides/claude-skills/impeccable)",
+      "commit": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca",
+      "version": "4.13.16",
+      "license": "Apache-2.0",
+      "author": "Paul Bakaus",
+      "note": "Le script scripts/impeccable télécharge au premier usage un moteur binaire depuis les publications GitHub du projet, vérifié par les empreintes de scripts/engine-checksums.txt."
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "path": ".claude/skills/ui-ux-pro-max (sans scripts/tests)",
+      "commit": "babcba7506f82f64221d38b2899698dcd046bced",
+      "license": "MIT",
+      "author": "Next Level Builder",
+      "note": "La recherche locale (scripts/search.py) nécessite Python 3, sans dépendance ni accès réseau."
+    },
+    {
+      "name": "frontend-design",
+      "source": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+      "path": "skills/frontend-design",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "author": "Anthropic"
+    },
+    {
+      "name": "web-design-guidelines",
+      "source": "https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines",
+      "path": "skills/web-design-guidelines",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "license": "MIT",
+      "author": "Vercel"
+    },
+    {
+      "name": "penetration-testing-with-strix",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/penetration-testing-with-strix",
+      "path": "skills/penetration-testing-with-strix",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "web-app-penetration-testing",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/web-app-penetration-testing",
+      "path": "skills/web-app-penetration-testing",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "api-security-testing",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/api-security-testing",
+      "path": "skills/api-security-testing",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "find-security-vulnerabilities-in-code",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/find-security-vulnerabilities-in-code",
+      "path": "skills/find-security-vulnerabilities-in-code",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "owasp-top-10-testing",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/owasp-top-10-testing",
+      "path": "skills/owasp-top-10-testing",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "application-security-testing",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/application-security-testing",
+      "path": "skills/application-security-testing",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "fix-security-vulnerabilities-with-strix",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/fix-security-vulnerabilities-with-strix",
+      "path": "skills/fix-security-vulnerabilities-with-strix",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "ci-security-scanning-with-strix",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/ci-security-scanning-with-strix",
+      "path": "skills/ci-security-scanning-with-strix",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "managed-pentesting-with-strix",
+      "group": "strix",
+      "source": "https://github.com/usestrix/strix/tree/main/skills/managed-pentesting-with-strix",
+      "path": "skills/managed-pentesting-with-strix",
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "license": "Apache-2.0",
+      "author": "usestrix (Strix)",
+      "note": "Pilote l'outil Strix (tests d'intrusion par agents IA, Docker + clé d'API d'un modèle). Encadré dans le kit par le hook .kit/hooks/guard.mjs : autorisation valide du profil, cibles dans le périmètre, plafond de dépense, aucun identifiant en ligne de commande, pas de paiement ni d'envoi de code par l'agent."
+    },
+    {
+      "name": "founder-consumer",
+      "path": "skills/founder-consumer",
+      "note": "Panel d'acheteurs simulés (panel.py : Python 3.8+, bibliothèque standard, sans réseau). Écrit dans founder/ du projet. 100 acheteurs = 100 appels de sous-agents ; --quick pour 20.",
+      "source": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "version": "1.0.0",
+      "license": "MIT",
+      "author": "Jake Schincariol"
+    },
+    {
+      "name": "founder-pricing",
+      "path": "skills/founder-pricing",
+      "note": "Fourchette de prix Van Westendorp (van_westendorp.py : bibliothèque standard, sans réseau). L'étape 3 utilise founder-cfo, non intégré au kit : installer le plugin complet founder-skill pour l'avoir.",
+      "source": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "version": "1.0.0",
+      "license": "MIT",
+      "author": "Jake Schincariol"
+    }
+  ]
+}

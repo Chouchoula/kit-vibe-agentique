@@ -1,0 +1,36 @@
+name: Bug
+description: Quelque chose ne fonctionne pas / Something is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Étapes pour reproduire / Steps to reproduce
+      placeholder: "1. ./install.sh --project ../app\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environnement / Environment
+      placeholder: "Windows 11, Node 22.20, Claude Code 2.x"
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Sortie de `node .kit/kit.mjs doctor` / Output
+      render: text
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Sécurité / Security
+      options:
+        - label: Je n'ai collé aucun secret, jeton ou donnée personnelle. / I did not paste any secret or personal data.
+          required: true

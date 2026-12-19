@@ -587,3 +587,50 @@ test('plugin Claude Code : manifeste à jour, tous les agents listés, chemins e
   }
   assert.match(JSON.stringify(plugin.hooks), /CLAUDE_PLUGIN_ROOT.*guard\.mjs/);
 });
+
+// --- E-mails transactionnels : scanner intégré ------------------------------------------------
+test('scanner e-mails : clé côté client, variable publique, lien depuis Host, énumération, aléa faible', async () => {
+  const { scanEmails, RULES } = await import('../.kit/lib/emails-scan.mjs');
+  assert.equal(RULES.length, 5);
+  const bad = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-mail-bad-'));
+  fs.mkdirSync(path.join(bad, 'app/screens'), { recursive: true });
+  fs.mkdirSync(path.join(bad, 'api'), { recursive: true });
+  fs.writeFileSync(path.join(bad, 'app/screens/Contact.tsx'), `const resend = new Resend('re_${'a'.repeat(9)}_${'B'.repeat(20)}');\n`);
+  fs.writeFileSync(path.join(bad, '.env.example'), 'NEXT_PUBLIC_RESEND_API_KEY=xxx\n');
+  fs.writeFileSync(path.join(bad, 'api/forgot-password.js'), `app.post('/forgot-password', async (req, res) => {
+  const user = await db.users.find(req.body.email);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  const token = Math.random().toString(36).slice(2);
+  const link = \`https://\${req.headers.host}/reset?token=\${token}\`;
+  await sendEmail(user.email, link);
+});\n`);
+  assert.deepEqual(scanEmails(bad).map((f) => f.rule).sort(), ['MAIL001', 'MAIL002', 'MAIL003', 'MAIL004', 'MAIL005']);
+
+  const good = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-mail-good-'));
+  fs.mkdirSync(path.join(good, 'api'), { recursive: true });
+  fs.writeFileSync(path.join(good, 'api/forgot-password.js'), `app.post('/forgot-password', async (req, res) => {
+  const user = await db.users.find(req.body.email);
+  if (user) {
+    const token = crypto.randomBytes(32).toString('base64url');
+    const link = new URL('/reset', process.env.APP_URL);
+    await queue.add('email', { to: user.email, link: link.href });
+  }
+  res.json({ message: 'If an account exists, an email has been sent.' });
+});\n`);
+  assert.deepEqual(scanEmails(good), []);
+  assert.deepEqual(scanEmails(ROOT), [], 'aucun faux positif sur le kit lui-même');
+  assert.deepEqual(scanEmails(path.join(ROOT, 'examples/mini-boutique')), []);
+});
+
+test('porte : une clé d\'envoi d\'e-mails côté client bloque la livraison', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-mail-gate-'));
+  assert.equal(spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', dir], { encoding: 'utf8' }).status, 0);
+  fs.mkdirSync(path.join(dir, 'app'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'app/Signup.tsx'), `const k = 'SG.${'c'.repeat(22)}.${'d'.repeat(43)}';\n`);
+  const scan = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'scan', '--only', 'emails'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(scan.status, 0, scan.stdout + scan.stderr);
+  assert.ok(fs.existsSync(path.join(dir, 'security/reports/kit-emails.sarif')));
+  const r = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'gate'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout + r.stderr, /mail001/i);
+});

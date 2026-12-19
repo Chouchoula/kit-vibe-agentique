@@ -184,6 +184,18 @@
     {
       "demande": "What price should I set from the panel's answers?",
       "skill": "founder-pricing"
+    },
+    {
+      "demande": "Add the password reset email to my app",
+      "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "My confirmation emails land in Gmail's spam folder",
+      "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "Which provider should send receipts by email, and how do I set up SPF, DKIM and DMARC?",
+      "skill": "emails-transactionnels"
     }
   ]
 }

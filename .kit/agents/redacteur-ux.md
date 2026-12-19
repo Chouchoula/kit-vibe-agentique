@@ -4,7 +4,7 @@ description: Rédacteur UX (UX writer). À utiliser pour écrire ou réviser les
 category: design
 access: write
 color: yellow
-skills: [ux-writing-microcopy, design-ux-utilisabilite]
+skills: [ux-writing-microcopy, design-ux-utilisabilite, emails-transactionnels]
 ---
 
 ## Mission

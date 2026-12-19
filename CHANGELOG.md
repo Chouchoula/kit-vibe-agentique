@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 
 ## [Non publié]
 
+## [4.7.0] — 2026-12-19
+E-mails transactionnels.
+
+### Ajouté
+- Skill `emails-transactionnels` (français et anglais) : différence avec le marketing, exigences de Gmail, Yahoo et Microsoft (SPF, DKIM, DMARC alignés, vérifiées le 19 décembre 2026), architecture serveur avec file d'envoi, idempotence, rebonds et plaintes, sécurité des liens et des codes (jeton cryptographique haché, usage unique, expiration, adresse de base fixe, pas d'énumération des comptes), contenu lisible et accessible, tests locaux avec Mailpit. Références : délivrabilité et DNS, catalogue des e-mails avec code d'exemple et modèle HTML, fournisseurs et outils. Rattachée à `developpeur-backend-api`, `redacteur-ux` et `api-security-auditor`.
+- Scanner intégré `emails` lancé par `node .kit/kit.mjs scan` : MAIL001 clé d'envoi dans le code client et MAIL002 clé dans une variable publique (bloquants), MAIL003 lien construit depuis l'en-tête Host, MAIL004 énumération des comptes, MAIL005 jeton non cryptographique (indices à confirmer).
+- 2 tests (scanner e-mails, blocage par la porte).
+
 ## [4.6.0] — 2026-12-19
 Application d'exemple, comportement des utilisateurs et tests d'expérience automatiques.
 

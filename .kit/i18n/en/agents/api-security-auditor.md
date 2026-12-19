@@ -4,7 +4,7 @@ description: Security audit of APIs, authentication and authorisation, read-only
 category: security
 access: read-only
 color: red
-skills: [api-authentication-authorization, conception-api, securite-par-technologie, paiements-agregateurs]
+skills: [api-authentication-authorization, conception-api, securite-par-technologie, paiements-agregateurs, emails-transactionnels]
 ---
 
 ## Mission

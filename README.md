@@ -6,7 +6,7 @@
   <a href="https://github.com/Chouchoula/kit-vibe-agentique/actions/workflows/ci.yml"><img src="https://github.com/Chouchoula/kit-vibe-agentique/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/agents-26-8A2BE2" alt="26 agents">
-  <img src="https://img.shields.io/badge/skills-58-2ea44f" alt="58 skills">
+  <img src="https://img.shields.io/badge/skills-59-2ea44f" alt="59 skills">
   <img src="https://img.shields.io/badge/OWASP-ASVS%205.0-black" alt="OWASP ASVS 5.0">
   <img src="https://img.shields.io/badge/dependencies-0-success" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20FR-0a7ea4" alt="English and French">
@@ -14,7 +14,7 @@
 
 <p align="center">
   <b>An AI dev team, a design team and a real security team for Claude Code, Codex and GitHub Copilot.</b><br>
-  26 specialised agents · 58 skills (incl. Impeccable, UI UX Pro Max, Strix &amp; founder-skill) · 16 slash commands · a security gate that actually blocks · automatic user-experience tests.
+  26 specialised agents · 59 skills (incl. Impeccable, UI UX Pro Max, Strix &amp; founder-skill) · 16 slash commands · a security gate that actually blocks · automatic user-experience tests.
 </p>
 
 <p align="center"><a href="README.fr.md">🇫🇷 Lire en français</a></p>
@@ -136,14 +136,14 @@ French names (default install): `/demarrer` `/planifier` `/implementer` `/design
 
 Impeccable also adds its own `/impeccable` command (audit, critique, polish, typeset, animate…) in Claude Code.
 
-### 📚 58 skills
+### 📚 59 skills
 **Design (12):** UI fundamentals, usability & UX laws, mobile app design, websites & landing pages, design systems & tokens, design critique, UX writing, motion, plus Impeccable, UI UX Pro Max, frontend-design and web-design-guidelines.
 
 **User behaviour (4):** what app users like and why they leave (fast value, effort, trust, habits, deceptive patterns, with sources: Hooked, Tiny Habits, Laws of UX, NN/g, Baymard…), automatic experience tests, plus [founder-skill](https://github.com/Jakeschincariol/founder-skill)'s `founder-consumer` (100 simulated buyers) and `founder-pricing` (price range) by Jake Schincariol, MIT.
 
 **Agent engineering:** designing agents & skills, and testing them (trigger tests, agent self-review) — see `/test-skills` and `/improve-agent`.
 
-**Dev & security (41):** product framing, planning, architecture, API design, **payments through aggregators** (Stripe, Adyen, PayPal, Flutterwave, Paystack, pawaPay, CinetPay, dLocal, Antom/Alipay+, Razorpay, Mercado Pago… cards, wallets and mobile money worldwide, with a built-in scanner), incremental implementation, testing, debugging, code review, accessibility, performance, observability, safe data migrations, Git & release, deployment, multi-agent orchestration, prompt engineering, plus 13 security skills (threat modelling, SAST, supply chain, secrets, API auth, data protection, DAST, reporting with severity calibration and closure discipline, remediation with fix verification, governance, incident response, secure architecture, and Supabase / Firebase / NestJS / Next.js checklists) and the 9 Strix skills.
+**Dev & security (41):** product framing, planning, architecture, API design, **transactional emails** (password reset, magic links, receipts: SPF/DKIM/DMARC, send queue, bounces, safe tokens, with a built-in scanner), **payments through aggregators** (Stripe, Adyen, PayPal, Flutterwave, Paystack, pawaPay, CinetPay, dLocal, Antom/Alipay+, Razorpay, Mercado Pago… cards, wallets and mobile money worldwide, with a built-in scanner), incremental implementation, testing, debugging, code review, accessibility, performance, observability, safe data migrations, Git & release, deployment, multi-agent orchestration, prompt engineering, plus 13 security skills (threat modelling, SAST, supply chain, secrets, API auth, data protection, DAST, reporting with severity calibration and closure discipline, remediation with fix verification, governance, incident response, secure architecture, and Supabase / Firebase / NestJS / Next.js checklists) and the 9 Strix skills.
 
 ## Example app
 
@@ -151,7 +151,7 @@ Impeccable also adds its own `/impeccable` command (audit, critique, polish, typ
 
 ## The security gate
 
-`node .kit/kit.mjs scan` runs gitleaks, Semgrep, OSV-Scanner and Trivy when installed — **or through their official Docker images when they are not** — plus a built-in payments scanner (no install): payment secret key in app/browser code, secret in a `NEXT_PUBLIC_`/`EXPO_PUBLIC_` variable, unverified payment webhook, amount taken from the client, no idempotency.
+`node .kit/kit.mjs scan` runs gitleaks, Semgrep, OSV-Scanner and Trivy when installed — **or through their official Docker images when they are not** — plus two built-in scanners (no install). Payments: payment secret key in app/browser code, secret in a `NEXT_PUBLIC_`/`EXPO_PUBLIC_` variable, unverified payment webhook, amount taken from the client, no idempotency. Emails: email API key in client code or a public variable, reset link built from the `Host` header, account enumeration in "forgot password", non-cryptographic token.
 
 ```mermaid
 flowchart LR

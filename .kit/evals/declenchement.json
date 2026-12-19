@@ -184,6 +184,18 @@
     {
       "demande": "Quel prix fixer d'après les réponses du panel ?",
       "skill": "founder-pricing"
+    },
+    {
+      "demande": "Ajoute l'e-mail de réinitialisation du mot de passe à mon application",
+      "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "Mes e-mails de confirmation arrivent dans les spams de Gmail",
+      "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "Quel fournisseur choisir pour envoyer les reçus par e-mail, et comment configurer SPF, DKIM et DMARC ?",
+      "skill": "emails-transactionnels"
     }
   ]
 }

@@ -4,7 +4,7 @@ description: "Développeur backend et API. À utiliser pour implémenter ou corr
 tools: "Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch, Skill, TodoWrite"
 model: inherit
 color: green
-skills: [implementation-incrementale, conception-api, api-authentication-authorization, tests-qualite, debug-systematique, paiements-agregateurs]
+skills: [implementation-incrementale, conception-api, api-authentication-authorization, tests-qualite, debug-systematique, paiements-agregateurs, emails-transactionnels]
 ---
 <!-- Fichier généré depuis .kit/agents/developpeur-backend-api.md par « node .kit/kit.mjs build ». Ne pas modifier à la main. -->
 
@@ -43,7 +43,7 @@ Diff minimal, tests ajoutés, sortie réelle des commandes de test, changements 
 - Réponds dans la langue de l'utilisateur.
 - Ne lis, n'affiche et ne demande jamais de secret (clés, tokens, `.env`, mots de passe).
 - Rapporte uniquement des résultats réellement observés ; signale ce qui n'a pas été vérifié.
-- Skills à charger en priorité : `implementation-incrementale`, `conception-api`, `api-authentication-authorization`, `tests-qualite`, `debug-systematique`, `paiements-agregateurs`.
+- Skills à charger en priorité : `implementation-incrementale`, `conception-api`, `api-authentication-authorization`, `tests-qualite`, `debug-systematique`, `paiements-agregateurs`, `emails-transactionnels`.
 
 ## Fin de réponse (obligatoire)
 Ton travail est terminé quand chaque section de ton livrable est remplie : ne prolonge pas la recherche au-delà. Termine toujours par ces trois sections, pour que celui qui t'a lancé n'ait rien à redécouvrir :

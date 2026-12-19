@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { ROOT, readJson, listFiles, rel, which, log } from './util.mjs';
 import { readProfile, checkProfile, FINDINGS_PATH, REPORTS_DIR, LEVELS } from './security.mjs';
 import { writePaymentsSarif } from './paiements-scan.mjs';
+import { writeEmailsSarif } from './emails-scan.mjs';
 
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 export const STATUSES = ['confirmed', 'potential', 'false_positive', 'not_tested', 'fixed', 'accepted'];
@@ -208,6 +209,11 @@ export function runScanners({ root = ROOT, only, docker = 'auto' } = {}) {
     const out = path.join(dir, 'kit-paiements.sarif');
     const n = writePaymentsSarif(root, out);
     results.push({ name: 'paiements', status: 'ok', via: 'kit', count: n });
+  }
+  if (!only || only.includes('emails')) {
+    const out = path.join(dir, 'kit-emails.sarif');
+    const n = writeEmailsSarif(root, out);
+    results.push({ name: 'emails', status: 'ok', via: 'kit', count: n });
   }
   for (const s of SCANNERS) {
     if (only && !only.includes(s.name)) continue;

@@ -314,10 +314,10 @@ const HISTORY_PATTERNS = [
 export function scanGitHistory(root) {
   const out = [];
   if (!exists(path.join(root, '.git'))) return out;
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' });
-  // Seulement à la racine du dépôt. Chemins réels des deux côtés : sous macOS, /tmp et /var sont des liens symboliques.
-  const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
-  if (top.status !== 0 || real(top.stdout.trim()) !== real(root)) return out;
+  // Seulement à la racine du dépôt : le préfixe vide le dit sans comparer de chemins
+  // (liens symboliques sous macOS, noms courts 8.3 sous Windows).
+  const top = spawnSync('git', ['rev-parse', '--show-prefix'], { cwd: root, encoding: 'utf8' });
+  if (top.status !== 0 || top.stdout.trim() !== '') return out;
   const added = spawnSync('git', ['log', '--all', '--diff-filter=A', '--name-only', '--format=@@%h'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (added.status === 0) {
     let commit = '';

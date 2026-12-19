@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "kit-vibe-agentique",
-      "description": "Agent Command Center: 26 AI agents (dev, design, OWASP ASVS/SAMM/NIST SSDF security), 59 skills incl. Impeccable, UI UX Pro Max, Strix, founder-skill and worldwide payments, transactional emails, a real security gate, automatic user-experience tests, in English and French, for Claude Code, Codex and GitHub Copilot.",
+      "description": "Agent Command Center: 26 AI agents (dev, design, OWASP ASVS/SAMM/NIST SSDF security), 62 skills incl. Impeccable, UI UX Pro Max, Strix, founder-skill and worldwide payments, transactional emails, authentication, file uploads, push notifications, a 26-point hardening checklist, a real security gate, automatic user-experience tests, in English and French, for Claude Code, Codex and GitHub Copilot.",
       "source": "./",
       "category": "development",
       "homepage": "https://github.com/Chouchoula/kit-vibe-agentique"

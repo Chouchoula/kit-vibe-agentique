@@ -12,12 +12,40 @@ import { choisirAgregateur } from './paiements/index.mjs';
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const LIMITE_CORPS = 16 * 1024;
 
-export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} } = {}) {
+// En-têtes de sécurité envoyés sur toutes les réponses (pages et API).
+const ENTETES_SECURITE = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains', // ignoré en http local, actif derrière HTTPS
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+};
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+
+/** Limiteur de débit simple, en mémoire, par clé et par fenêtre fixe. En production multi-instance : Redis. */
+export function creerLimiteur({ fenetreMs = 60_000, max = 30 } = {}) {
+  const compteurs = new Map();
+  return function autoriser(cle, maintenant = Date.now()) {
+    const c = compteurs.get(cle);
+    if (!c || maintenant - c.debut >= fenetreMs) {
+      if (compteurs.size > 10_000) compteurs.clear(); // borne mémoire
+      compteurs.set(cle, { debut: maintenant, n: 1 });
+      return { ok: true };
+    }
+    c.n += 1;
+    return c.n <= max ? { ok: true } : { ok: false, reessayerDans: Math.ceil((c.debut + fenetreMs - maintenant) / 1000) };
+  };
+}
+
+export function creerApp({ agregateur = choisirAgregateur(), journal = () => {}, limites = {} } = {}) {
+  // Limites par IP : création de commandes (anti-spam, la mémoire n'est pas infinie) et notifications.
+  const limiteCommandes = creerLimiteur({ fenetreMs: 60_000, max: 10, ...limites.commandes });
+  const limiteNotifications = creerLimiteur({ fenetreMs: 60_000, max: 120, ...limites.notifications });
   const commandes = new Map();          // id commande -> commande
   const evenementsTraites = new Set();  // idempotence : identifiants d'événements déjà traités
 
   function json(res, code, data) {
-    res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.writeHead(code, { ...ENTETES_SECURITE, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(data));
   }
 
@@ -50,9 +78,12 @@ export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} 
     return [201, { commande: publique(commande), urlPaiement: paiement.urlPaiement }];
   }
 
-  async function recevoirNotification(corpsBrut, signature) {
-    // 1. Signature sur le corps brut, en temps constant.
-    if (!agregateur.verifierNotification(corpsBrut, signature)) return [401, { erreur: 'signature_invalide' }];
+  async function recevoirNotification(corpsBrut, signature, ip = 'interne') {
+    // 1. Signature sur le corps brut, en temps constant. Un échec est une activité suspecte : on la journalise.
+    if (!agregateur.verifierNotification(corpsBrut, signature)) {
+      journal('alerte_signature_invalide', { ip });
+      return [401, { erreur: 'signature_invalide' }];
+    }
     let evt;
     try { evt = JSON.parse(corpsBrut); } catch { return [400, { erreur: 'json_invalide' }]; }
     // 2. Idempotence : un événement déjà traité ne refait rien.
@@ -83,14 +114,27 @@ export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} 
 
   async function gerer(req, res) {
     const url = new URL(req.url, 'http://localhost');
+    const ip = req.socket.remoteAddress || 'inconnue';
+    const refuserSiTropDeRequetes = (limiteur, route) => {
+      const r = limiteur(ip);
+      if (r.ok) return false;
+      journal('alerte_limite_depassee', { ip, route });
+      res.setHeader('retry-after', String(r.reessayerDans));
+      json(res, 429, { erreur: 'trop_de_requetes' });
+      return true;
+    };
     try {
       if (req.method === 'GET' && url.pathname === '/api/produits') return json(res, 200, { produits: PRODUITS });
       if (req.method === 'POST' && url.pathname === '/api/commandes') {
+        if (refuserSiTropDeRequetes(limiteCommandes, 'commandes')) return;
+        // JSON obligatoire : un formulaire d'un autre site (requête « simple », sans prévol CORS) est refusé.
+        if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return json(res, 415, { erreur: 'json_attendu' });
         const [code, data] = await creerCommande(await lireCorps(req));
         return json(res, code, data);
       }
       if (req.method === 'POST' && url.pathname === '/api/paiements/notification') {
-        const [code, data] = await recevoirNotification(await lireCorps(req), req.headers['x-signature']);
+        if (refuserSiTropDeRequetes(limiteNotifications, 'notification')) return;
+        const [code, data] = await recevoirNotification(await lireCorps(req), req.headers['x-signature'], ip);
         return json(res, code, data);
       }
       const m = url.pathname.match(/^\/api\/commandes\/(cmd_[0-9a-f]+)$/);
@@ -101,6 +145,7 @@ export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} 
       // Page de paiement hébergée par le simulateur (dans la réalité : page ou SDK de l'agrégateur).
       const p = url.pathname.match(/^\/simulateur\/(pay_[0-9a-f]+)\/(approuver|refuser)$/);
       if (req.method === 'POST' && p && agregateur.decider) {
+        if (refuserSiTropDeRequetes(limiteCommandes, 'simulateur')) return;
         const notif = agregateur.decider(p[1], p[2] === 'approuver');
         if (!notif) return json(res, 409, { erreur: 'deja_decide' });
         const [code] = await recevoirNotification(notif.corps, notif.signature);
@@ -119,9 +164,9 @@ export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} 
     if (!fichier.startsWith(PUBLIC) || !fs.existsSync(fichier)) return json(res, 404, { erreur: 'introuvable' });
     const types = { '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
     res.writeHead(200, {
+      ...ENTETES_SECURITE,
       'content-type': types[path.extname(fichier)] || 'application/octet-stream',
-      'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'",
-      'x-content-type-options': 'nosniff',
+      'content-security-policy': CSP,
     });
     fs.createReadStream(fichier).pipe(res);
   }

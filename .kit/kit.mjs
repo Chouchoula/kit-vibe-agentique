@@ -120,10 +120,11 @@ async function main() {
           const via = r.via === 'docker' ? (en ? ' (via Docker)' : ' (via Docker)')
             : r.via === 'kit' ? (en ? ` (built into the kit, ${r.count} lead(s))` : ` (intégré au kit, ${r.count} indice(s))`) : '';
           log.ok(en ? `${r.name}: report written${via}` : `${r.name} : rapport écrit${via}`);
-        } else if (r.status === 'absent') log.info(en ? `${r.name}: not installed, and Docker unavailable` : `${r.name} : non installé, et Docker indisponible`);
+        } else if (r.status === 'ignoré') log.info(en ? `${r.name}: skipped (not a Git repository)` : `${r.name} : ignoré (pas un dépôt Git)`);
+        else if (r.status === 'absent') log.info(en ? `${r.name}: not installed, and Docker unavailable` : `${r.name} : non installé, et Docker indisponible`);
         else log.err(en ? `${r.name}: failed (code ${r.code}) ${r.stderr}` : `${r.name} : échec (code ${r.code}) ${r.stderr}`);
       }
-      const external = res.filter((r) => r.via !== 'kit');
+      const external = res.filter((r) => r.via !== 'kit' && r.status !== 'ignoré');
       if (external.length && !external.some((r) => r.status === 'ok')) {
         log.warn(en
           ? 'No external scanner available: install gitleaks (secrets) or start Docker, then run again. See security/TOOLS.md.'

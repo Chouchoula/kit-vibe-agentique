@@ -635,6 +635,109 @@ test('porte : une clé d\'envoi d\'e-mails côté client bloque la livraison', (
   assert.match(r.stdout + r.stderr, /mail001/i);
 });
 
+// --- Durcissement : scanner intégré des 26 points ---------------------------------------------
+const git = (cwd, ...a) => spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' });
+
+function projetVulnerable() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur-bad-'));
+  for (const sub of ['src', 'public']) fs.mkdirSync(path.join(d, sub), { recursive: true });
+  git(d, 'init', '-q');
+  fs.writeFileSync(path.join(d, 'src/server.js'), `const express = require('express');
+const session = require('express-session');
+const multer = require('multer');
+const crypto = require('crypto');
+const app = express();
+app.use(cors({ origin: true, credentials: true }));
+app.use(session({ secret: process.env.SESSION_SECRET, cookie: { httpOnly: false, secure: false } }));
+const upload = multer({ dest: 'uploads/' });
+app.post('/api/login', async (req, res) => {
+  const user = await db.query(\`SELECT * FROM users WHERE email = '\${req.body.email}'\`);
+  const h = crypto.createHash('md5').update(req.body.password).digest('hex');
+  res.json({ ok: h === user.hash });
+});
+app.get('/admin/users', async (req, res) => res.json(await db.query('SELECT * FROM users')));
+const api = 'http://api.payments-provider.com/v1';
+`);
+  fs.writeFileSync(path.join(d, 'src/View.jsx'), 'export const V = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />;\n');
+  fs.writeFileSync(path.join(d, 'src/settings.py'), 'DEBUG = True\n');
+  fs.writeFileSync(path.join(d, 'public/.env'), 'SECRET=x\n');
+  fs.writeFileSync(path.join(d, 'public/backup.sql'), 'x');
+  fs.writeFileSync(path.join(d, '.env'), 'API_KEY=x\n');
+  fs.writeFileSync(path.join(d, '.gitignore'), 'node_modules\n');
+  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'bad', dependencies: { express: '4', 'express-session': '1', multer: '1', 'left-pad': '1' } }));
+  fs.writeFileSync(path.join(d, 'src/old.js'), `const k = "AKIA${'ABCDEFGHIJKLMNOP'}";\n`);
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'a');
+  git(d, 'rm', '-q', 'src/old.js'); git(d, 'commit', '-qm', 'b'); // le secret ne reste que dans l'historique
+  return d;
+}
+
+test('scanner durcissement : les 21 règles sur un projet vulnérable, aucune sur un projet propre, ni sur le kit', async () => {
+  const { scanHardening, RULES } = await import('../.kit/lib/durcissement-scan.mjs');
+  assert.equal(RULES.length, 21);
+  const bad = projetVulnerable();
+  const trouvees = scanHardening(bad);
+  assert.deepEqual([...new Set(trouvees.map((f) => f.rule))].sort(), RULES.map((r) => r.id).sort());
+  // Le secret de l'historique est signalé sans être recopié.
+  const hist = trouvees.find((f) => f.rule === 'DUR020');
+  assert.match(hist.detail, /clé AWS.*valeur masquée/);
+  assert.doesNotMatch(JSON.stringify(trouvees), /ABCDEFGHIJKLMNOP/);
+
+  const good = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur-good-'));
+  fs.mkdirSync(path.join(good, 'src'));
+  git(good, 'init', '-q');
+  fs.writeFileSync(path.join(good, 'src/server.js'), `const express = require('express');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const pino = require('pino')();
+const argon2 = require('argon2');
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: ['https://app.exemple.cg'], credentials: true }));
+app.use(session({ secret: process.env.SESSION_SECRET, cookie: { httpOnly: true, secure: true, sameSite: 'lax' } }));
+const upload = multer({ limits: { fileSize: 5 * 1024 * 1024 }, fileFilter });
+app.post('/api/login', rateLimit({ limit: 5 }), async (req, res) => {
+  const user = await db.query('SELECT * FROM users WHERE email = $1', [req.body.email]);
+  pino.warn({ evt: 'login' });
+  res.json({ ok: await argon2.verify(user.hash, req.body.password) });
+});
+app.get('/admin/users', requireAdmin, async (req, res) => res.json([]));
+el.innerHTML = '';
+`);
+  fs.writeFileSync(path.join(good, '.env.example'), 'SESSION_SECRET=\n');
+  fs.writeFileSync(path.join(good, '.gitignore'), '.env\n.env.*\n!.env.example\n');
+  fs.writeFileSync(path.join(good, 'package.json'), JSON.stringify({ name: 'good', dependencies: { express: '4', helmet: '7', 'express-rate-limit': '7', pino: '9', argon2: '0.4' } }));
+  assert.deepEqual(scanHardening(good), []);
+  assert.deepEqual(scanHardening(ROOT), [], 'aucun faux positif sur le kit lui-même (historique compris)');
+  assert.deepEqual(scanHardening(path.join(ROOT, 'examples/mini-boutique')), [], 'la mini boutique corrigée passe');
+});
+
+test('porte : un fichier .env suivi par Git bloque la livraison (DUR017)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur-gate-'));
+  assert.equal(spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', dir], { encoding: 'utf8' }).status, 0);
+  git(dir, 'init', '-q');
+  fs.writeFileSync(path.join(dir, '.env'), 'TOKEN=x\n');
+  git(dir, 'add', '-f', '.env');
+  const scan = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'scan', '--only', 'durcissement'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(scan.status, 0, scan.stdout + scan.stderr);
+  const r = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'gate'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout + r.stderr, /dur017/i);
+});
+
+test('scanners : gitleaks lit aussi l\'historique Git, et /securiser couvre les 26 points', async () => {
+  const { SCANNERS } = await import('../.kit/lib/gate.mjs');
+  const fichiers = SCANNERS.find((s) => s.name === 'gitleaks');
+  const historique = SCANNERS.find((s) => s.name === 'gitleaks-historique');
+  assert.ok(fichiers.args('x').includes('--no-git'));
+  assert.ok(historique && !historique.args('x').includes('--no-git') && historique.args('x').includes('--log-opts=--all'));
+  assert.equal(historique.bin, 'gitleaks');
+  for (const f of ['docs/CHECKLIST-SECURITE.md', 'docs/SECURITY-CHECKLIST.md']) {
+    const lignes = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').filter((l) => /^\| \d+ \|/.test(l));
+    assert.equal(lignes.length, 26, f);
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, '.claude/commands/securiser.md')));
+});
+
 test('scripts lancés par un chemin avec lien symbolique (cas de macOS) : le garde-fou bloque toujours', () => {
   if (process.platform === 'win32') return;
   const reel = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-reel-'));

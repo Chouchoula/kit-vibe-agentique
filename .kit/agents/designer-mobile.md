@@ -4,7 +4,7 @@ description: Designer d'applications mobiles (React Native, Expo, Flutter, iOS, 
 category: design
 access: write
 color: green
-skills: [design-mobile-app, design-ui-fondamentaux, impeccable, ui-ux-pro-max, motion-micro-interactions, ux-writing-microcopy]
+skills: [design-mobile-app, design-ui-fondamentaux, impeccable, ui-ux-pro-max, motion-micro-interactions, ux-writing-microcopy, notifications-push]
 ---
 
 ## Mission

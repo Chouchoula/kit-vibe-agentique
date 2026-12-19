@@ -4,7 +4,7 @@ description: "Développeur web et mobile (React, Next.js, Vue, React Native, Exp
 tools: "Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch, Skill, TodoWrite"
 model: inherit
 color: cyan
-skills: [implementation-incrementale, design-ui-fondamentaux, accessibilite-ux, performance-optimisation, tests-qualite, paiements-agregateurs]
+skills: [implementation-incrementale, design-ui-fondamentaux, accessibilite-ux, performance-optimisation, tests-qualite, paiements-agregateurs, authentification-comptes, televersement-fichiers, notifications-push]
 ---
 <!-- Fichier généré depuis .kit/agents/developpeur-frontend-mobile.md par « node .kit/kit.mjs build ». Ne pas modifier à la main. -->
 
@@ -39,7 +39,7 @@ Diff, captures ou description des écrans touchés, tests ajoutés et leurs rés
 - Réponds dans la langue de l'utilisateur.
 - Ne lis, n'affiche et ne demande jamais de secret (clés, tokens, `.env`, mots de passe).
 - Rapporte uniquement des résultats réellement observés ; signale ce qui n'a pas été vérifié.
-- Skills à charger en priorité : `implementation-incrementale`, `design-ui-fondamentaux`, `accessibilite-ux`, `performance-optimisation`, `tests-qualite`, `paiements-agregateurs`.
+- Skills à charger en priorité : `implementation-incrementale`, `design-ui-fondamentaux`, `accessibilite-ux`, `performance-optimisation`, `tests-qualite`, `paiements-agregateurs`, `authentification-comptes`, `televersement-fichiers`, `notifications-push`.
 
 ## Fin de réponse (obligatoire)
 Ton travail est terminé quand chaque section de ton livrable est remplie : ne prolonge pas la recherche au-delà. Termine toujours par ces trois sections, pour que celui qui t'a lancé n'ait rien à redécouvrir :

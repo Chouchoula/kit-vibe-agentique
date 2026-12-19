@@ -4,6 +4,23 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 
 ## [Non publié]
 
+## [4.8.0] — 2026-12-19
+Authentification, fichiers, notifications push et les 26 points de sécurité.
+
+### Ajouté
+- **Skill `authentification-comptes`** (français et anglais) : choix entre bibliothèque et service géré (Better Auth, Supabase Auth, Firebase Auth, Clerk, Auth0, WorkOS ; Auth.js et Lucia en fin de vie, vérifié le 19 décembre 2026), Argon2id selon l'OWASP, longueur des mots de passe selon NIST SP 800-63B-4 (15 caractères comme seul facteur), sessions et cookies sûrs, jetons mobiles dans le Keychain/Keystore, OAuth + PKCE, clés d'accès et double authentification, réinitialisation à jeton haché qui expire, limitation des tentatives, routes admin verrouillées, journal de sécurité ; exemples Node.
+- **Skill `televersement-fichiers`** (français et anglais) : limites de taille, de nombre et de pixels, liste blanche vérifiée sur le contenu réel, renommage, stockage privé et URL signées, ré-encodage des images (EXIF), antivirus, contrôle d'accès au téléchargement ; exemples Multer, sharp, S3/R2, Supabase Storage.
+- **Skill `notifications-push`** (français et anglais) : FCM HTTP v1 (anciennes API fermées depuis juillet 2024), APNs, Expo, Web Push (VAPID ; iOS 16.4+ seulement pour les web apps de l'écran d'accueil), demande d'autorisation en contexte (Android 13+), jetons enregistrés et nettoyés, contenu sans donnée sensible, préférences et heures calmes ; exemples.
+- **Scanner intégré `durcissement`** (21 règles DUR001 à DUR021, sans dépendance) : debug en production, CORS ouvert, cookies, SQL construit, HTML brut, hachage faible, fichiers exposés, téléversement sans limite, en-têtes et HSTS, limite de requêtes, routes admin, CSRF, variables d'environnement, paquets inutilisés, `.env` suivi par Git ou passé dans l'historique, secrets dans l'historique Git (valeurs masquées). Les règles de secret bloquent la porte.
+- **Scanner `gitleaks-historique`** : gitleaks lit aussi tout l'historique Git (local ou via Docker).
+- **Commande `/securiser`** (`/harden` en anglais) et guide des 26 points `docs/CHECKLIST-SECURITE.md` / `docs/SECURITY-CHECKLIST.md` : chaque point relié à un agent, une skill, un contrôle automatique et un test qui prouve la protection ; constat en lecture seule, corrections après accord.
+- **Audit de démonstration** `examples/mini-boutique/AUDIT-SECURITE.md` : 6 failles trouvées et corrigées, dont une élevée (simulateur de paiement utilisable en production), avec 5 tests de protection.
+- 18 cas de déclenchement (français et anglais) et 4 tests du kit.
+
+### Corrigé
+- Mini boutique : refus du simulateur et `AGREGATEUR` obligatoire en production, limite de requêtes (429), alerte sur signature de notification invalide, JSON obligatoire pour créer une commande (415), en-têtes de sécurité et HSTS sur toutes les réponses, `.env.example` et `.gitignore`.
+- La configuration de gitleaks (`--no-git`) ne lisait pas l'historique Git : ajout du passage dédié.
+
 ## [4.7.0] — 2026-12-19
 E-mails transactionnels.
 

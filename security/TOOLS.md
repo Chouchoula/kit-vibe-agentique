@@ -4,6 +4,10 @@
 
 **Scanner d'e-mails intégré :** lancé lui aussi par `node .kit/kit.mjs scan` (règles MAIL001 à MAIL005, voir la skill `emails-transactionnels`). MAIL001 (clé d'envoi dans le code client) et MAIL002 (clé dans une variable publique) bloquent la livraison ; MAIL003 à MAIL005 sont des indices à confirmer.
 
+**Scanner de durcissement intégré :** lancé par `node .kit/kit.mjs scan` (règles DUR001 à DUR021, voir [docs/CHECKLIST-SECURITE.md](../docs/CHECKLIST-SECURITE.md) et la commande `/securiser`). Les fichiers secrets exposés dans un dossier public (DUR008), un `.env` suivi par Git (DUR017) et les secrets ou `.env` trouvés dans l'historique Git (DUR020, DUR021) sont classés comme secrets et bloquent la livraison ; les autres règles sont des indices à confirmer par la revue. Les valeurs des secrets ne sont jamais recopiées dans le rapport.
+
+**Historique Git :** en plus de l'analyse des fichiers (`--no-git`), le scanner `gitleaks-historique` lit tous les commits de toutes les branches (`--log-opts=--all`, secrets masqués). Un secret trouvé dans l'historique doit être **révoqué et remplacé** : le retirer de l'historique ne suffit pas, il a pu être copié.
+
 **Sans rien installer :** si un scanner manque mais que Docker est démarré, `node .kit/kit.mjs scan` lance son image officielle (projet monté en lecture seule, gitleaks sans réseau). `--docker` force Docker, `--no-docker` l'interdit. Pour épingler une version : `KIT_IMAGE_GITLEAKS=zricethezav/gitleaks:<version>` (idem `KIT_IMAGE_SEMGREP`, `KIT_IMAGE_OSV_SCANNER`, `KIT_IMAGE_TRIVY`).
 
 Tous sont facultatifs. Le kit détecte ceux qui sont installés (`node .kit/kit.mjs doctor`) et les lance avec `node .kit/kit.mjs scan`. Les rapports SARIF sont écrits dans `security/reports/` et lus par la porte de livraison.

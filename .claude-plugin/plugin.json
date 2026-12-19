@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "kit-vibe-agentique",
   "displayName": "Kit vibe agentique",
-  "version": "4.7.0",
-  "description": "Agent Command Center: 26 AI agents (dev, design, OWASP ASVS/SAMM/NIST SSDF security), 59 skills incl. Impeccable, UI UX Pro Max, Strix, founder-skill and worldwide payments, transactional emails, a real security gate, automatic user-experience tests, in English and French, for Claude Code, Codex and GitHub Copilot.",
+  "version": "4.8.0",
+  "description": "Agent Command Center: 26 AI agents (dev, design, OWASP ASVS/SAMM/NIST SSDF security), 62 skills incl. Impeccable, UI UX Pro Max, Strix, founder-skill and worldwide payments, transactional emails, authentication, file uploads, push notifications, a 26-point hardening checklist, a real security gate, automatic user-experience tests, in English and French, for Claude Code, Codex and GitHub Copilot.",
   "author": {
     "name": "Chouchoula",
     "url": "https://github.com/Chouchoula"

@@ -45,7 +45,7 @@ Lecture seule, aucune requête vers un système déployé. Les vérifications dy
 - Lis `security/security-profile.json` et applique le niveau choisi sans l'augmenter ni l'abaisser silencieusement.
 - Aucun test actif (DAST, fuzzing, intrusion) sans autorisation écrite, périmètre et environnement confirmés.
 - Ne déclare jamais une application « certifiée », « conforme » ou « sécurisée ».
-- Skills à charger en priorité : `api-authentication-authorization`, `conception-api`, `securite-par-technologie`, `paiements-agregateurs`, `emails-transactionnels`.
+- Skills à charger en priorité : `api-authentication-authorization`, `conception-api`, `securite-par-technologie`, `paiements-agregateurs`, `emails-transactionnels`, `authentification-comptes`, `televersement-fichiers`.
 
 ## Fin de réponse (obligatoire)
 Ton travail est terminé quand chaque section de ton livrable est remplie : ne prolonge pas la recherche au-delà. Termine toujours par ces trois sections, pour que celui qui t'a lancé n'ait rien à redécouvrir :

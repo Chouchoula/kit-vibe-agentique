@@ -47,7 +47,7 @@ export function status() {
     const r = runGate();
     line('Porte de livraison', r.blockers.length ? c.red(`BLOQUÉE (${r.blockers.length})`) : c.green(`ouverte (${r.warnings.length} avertissement(s))`));
   }
-  const tools = SCANNERS.map((s) => (which(s.name) ? c.green(s.name) : c.dim(s.name))).join('  ');
+  const tools = SCANNERS.map((s) => (which(s.bin || s.name) ? c.green(s.name) : c.dim(s.name))).join('  ');
   line('Scanners', tools);
 
   log.title('Git');
@@ -81,7 +81,8 @@ export function doctor() {
   log.title('Scanners de sécurité (facultatifs)');
   const docker = dockerAvailable();
   for (const s of SCANNERS) {
-    const v = version(s.name, s.name === 'gitleaks' ? ['version'] : ['--version']);
+    const bin = s.bin || s.name;
+    const v = version(bin, bin === 'gitleaks' ? ['version'] : ['--version']);
     if (v) log.ok(`${s.name} : ${v}`);
     else if (docker) log.ok(`${s.name} : non installé, utilisé via Docker (${s.image})`);
     else log.info(`${s.name} : non installé — voir security/TOOLS.md (ou démarre Docker)`);

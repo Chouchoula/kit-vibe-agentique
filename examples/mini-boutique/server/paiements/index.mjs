@@ -5,7 +5,14 @@
 import { creerSimulateur } from './simulateur.mjs';
 
 export function choisirAgregateur(env = process.env) {
-  const nom = env.AGREGATEUR || 'simulateur';
-  if (nom === 'simulateur') return creerSimulateur({ secretNotification: env.SECRET_NOTIFICATION });
+  const production = env.NODE_ENV === 'production';
+  const nom = env.AGREGATEUR || (production ? '' : 'simulateur');
+  // En production, jamais de repli silencieux sur le simulateur : sa page /simulateur/…/approuver
+  // permettrait à n'importe qui de valider un paiement sans payer.
+  if (!nom) throw new Error('AGREGATEUR manquant : obligatoire en production (voir .env.example)');
+  if (nom === 'simulateur') {
+    if (production) throw new Error('Le simulateur de paiement est interdit en production');
+    return creerSimulateur({ secretNotification: env.SECRET_NOTIFICATION });
+  }
   throw new Error(`Agrégateur non pris en charge dans l'exemple : ${nom}`);
 }

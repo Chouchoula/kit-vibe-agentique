@@ -4,7 +4,7 @@ description: Web and mobile developer (React, Next.js, Vue, React Native, Expo, 
 category: dev
 access: write
 color: cyan
-skills: [implementation-incrementale, design-ui-fondamentaux, accessibilite-ux, performance-optimisation, tests-qualite, paiements-agregateurs]
+skills: [implementation-incrementale, design-ui-fondamentaux, accessibilite-ux, performance-optimisation, tests-qualite, paiements-agregateurs, authentification-comptes, televersement-fichiers, notifications-push]
 ---
 
 ## Mission

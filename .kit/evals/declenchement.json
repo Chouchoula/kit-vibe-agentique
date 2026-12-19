@@ -196,6 +196,42 @@
     {
       "demande": "Quel fournisseur choisir pour envoyer les reçus par e-mail, et comment configurer SPF, DKIM et DMARC ?",
       "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "Ajoute l'inscription et la connexion avec mot de passe à mon application",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "Comment hacher les mots de passe et verrouiller les routes admin de mon app ?",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "Je veux ajouter les passkeys et la double authentification à la connexion",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "Les utilisateurs doivent pouvoir envoyer leur photo de profil et une pièce d'identité",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "Limite le type et la taille des fichiers envoyés sur mon serveur Express",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "Comment stocker les documents des clients dans S3 avec des URL signées ?",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "Envoie une notification push quand la commande est livrée",
+      "skill": "notifications-push"
+    },
+    {
+      "demande": "Mes notifications Firebase ne marchent plus avec l'ancienne clé serveur",
+      "skill": "notifications-push"
+    },
+    {
+      "demande": "À quel moment demander l'autorisation des notifications dans mon app Expo ?",
+      "skill": "notifications-push"
     }
   ]
 }

@@ -196,6 +196,42 @@
     {
       "demande": "Which provider should send receipts by email, and how do I set up SPF, DKIM and DMARC?",
       "skill": "emails-transactionnels"
+    },
+    {
+      "demande": "Add password sign-up and sign-in to my app",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "How do I hash passwords and lock down my app's admin routes?",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "I want to add passkeys and two-factor authentication to sign-in",
+      "skill": "authentification-comptes"
+    },
+    {
+      "demande": "Users must be able to upload a profile photo and an ID document",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "Limit the type and size of uploaded files on my Express server",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "How do I store customer documents in S3 with signed URLs?",
+      "skill": "televersement-fichiers"
+    },
+    {
+      "demande": "Send a push notification when the order is delivered",
+      "skill": "notifications-push"
+    },
+    {
+      "demande": "My Firebase notifications stopped working with the legacy server key",
+      "skill": "notifications-push"
+    },
+    {
+      "demande": "When should I ask for notification permission in my Expo app?",
+      "skill": "notifications-push"
     }
   ]
 }

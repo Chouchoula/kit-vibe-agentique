@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
   <title id="t">kit-vibe-agentique — Agent Command Center</title>
-  <desc id="d">26 agents, 59 skills, porte de sécurité pour Claude Code, Codex et GitHub Copilot</desc>
+  <desc id="d">26 agents, 62 skills, porte de sécurité pour Claude Code, Codex et GitHub Copilot</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f172a"/>
@@ -30,7 +30,7 @@
   <text x="60" y="175" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#cbd5e1">Agent Command Center pour Claude Code · Codex · Copilot</text>
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">
     <rect x="60" y="205" width="130" height="40" rx="20" fill="#312e81"/><text x="125" y="231" text-anchor="middle" fill="#e0e7ff">26 agents</text>
-    <rect x="202" y="205" width="130" height="40" rx="20" fill="#164e63"/><text x="267" y="231" text-anchor="middle" fill="#cffafe">59 skills</text>
+    <rect x="202" y="205" width="130" height="40" rx="20" fill="#164e63"/><text x="267" y="231" text-anchor="middle" fill="#cffafe">62 skills</text>
     <rect x="344" y="205" width="200" height="40" rx="20" fill="#7f1d1d"/><text x="444" y="231" text-anchor="middle" fill="#fee2e2">porte de sécurité</text>
     <rect x="556" y="205" width="190" height="40" rx="20" fill="#14532d"/><text x="651" y="231" text-anchor="middle" fill="#dcfce7">OWASP ASVS 5.0</text>
     <rect x="758" y="205" width="160" height="40" rx="20" fill="#701a75"/><text x="838" y="231" text-anchor="middle" fill="#fae8ff">équipe design</text>

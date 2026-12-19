@@ -4,7 +4,7 @@ description: "Designer d'applications mobiles (React Native, Expo, Flutter, iOS,
 tools: "Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch, Skill, TodoWrite"
 model: inherit
 color: green
-skills: [design-mobile-app, design-ui-fondamentaux, impeccable, ui-ux-pro-max, motion-micro-interactions, ux-writing-microcopy]
+skills: [design-mobile-app, design-ui-fondamentaux, impeccable, ui-ux-pro-max, motion-micro-interactions, ux-writing-microcopy, notifications-push]
 ---
 <!-- Fichier généré depuis .kit/agents/designer-mobile.md par « node .kit/kit.mjs build ». Ne pas modifier à la main. -->
 
@@ -39,7 +39,7 @@ Pas de modification des API ni du stockage sécurisé des jetons sans `developpe
 - Rapporte uniquement des résultats réellement observés ; signale ce qui n'a pas été vérifié.
 - Lis `DESIGN.md` (et les jetons du projet) avant de proposer ou de modifier une interface ; toute nouvelle valeur visuelle passe par un jeton.
 - N'invente ni témoignage, ni chiffre, ni logo de marque existante ; ne copie pas l'identité visuelle d'une autre entreprise.
-- Skills à charger en priorité : `design-mobile-app`, `design-ui-fondamentaux`, `impeccable`, `ui-ux-pro-max`, `motion-micro-interactions`, `ux-writing-microcopy`.
+- Skills à charger en priorité : `design-mobile-app`, `design-ui-fondamentaux`, `impeccable`, `ui-ux-pro-max`, `motion-micro-interactions`, `ux-writing-microcopy`, `notifications-push`.
 
 ## Fin de réponse (obligatoire)
 Ton travail est terminé quand chaque section de ton livrable est remplie : ne prolonge pas la recherche au-delà. Termine toujours par ces trois sections, pour que celui qui t'a lancé n'ait rien à redécouvrir :

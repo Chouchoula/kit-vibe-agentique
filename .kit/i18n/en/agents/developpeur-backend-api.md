@@ -4,7 +4,7 @@ description: Backend and API developer. Use to implement or fix endpoints, busin
 category: dev
 access: write
 color: green
-skills: [implementation-incrementale, conception-api, api-authentication-authorization, tests-qualite, debug-systematique, paiements-agregateurs, emails-transactionnels]
+skills: [implementation-incrementale, conception-api, api-authentication-authorization, tests-qualite, debug-systematique, paiements-agregateurs, emails-transactionnels, authentification-comptes, televersement-fichiers, notifications-push]
 ---
 
 ## Mission

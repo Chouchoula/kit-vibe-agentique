@@ -7,6 +7,7 @@ import { ROOT, readJson, listFiles, rel, which, log } from './util.mjs';
 import { readProfile, checkProfile, FINDINGS_PATH, REPORTS_DIR, LEVELS } from './security.mjs';
 import { writePaymentsSarif } from './paiements-scan.mjs';
 import { writeEmailsSarif } from './emails-scan.mjs';
+import { writeHardeningSarif } from './durcissement-scan.mjs';
 
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 export const STATUSES = ['confirmed', 'potential', 'false_positive', 'not_tested', 'fixed', 'accepted'];
@@ -172,6 +173,12 @@ export function printGate(result, { lang } = {}) {
 export const SCANNERS = [
   { name: 'gitleaks', out: 'gitleaks.sarif', image: 'zricethezav/gitleaks:latest', network: false,
     args: (o) => ['detect', '--no-git', '--source', '.', '--redact', '--report-format', 'sarif', '--report-path', o, '--exit-code', '0'] },
+  // Historique Git (point 24) : gitleaks lit tous les commits, branches comprises ; secrets masqués dans le rapport.
+  { name: 'gitleaks-historique', bin: 'gitleaks', out: 'gitleaks-historique.sarif', image: 'zricethezav/gitleaks:latest', network: false,
+    when: (root) => fs.existsSync(path.join(root, '.git')),
+    // Dans le conteneur, le dépôt monté appartient à un autre utilisateur : Git refuserait de le lire.
+    env: { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'safe.directory', GIT_CONFIG_VALUE_0: '*' },
+    args: (o) => ['detect', '--source', '.', '--log-opts=--all', '--redact', '--report-format', 'sarif', '--report-path', o, '--exit-code', '0'] },
   { name: 'semgrep', out: 'semgrep.sarif', image: 'semgrep/semgrep:latest', network: true, dockerCmd: ['semgrep'],
     args: (o) => ['scan', '--config', 'auto', '--sarif', '--output', o, '--quiet', '--exclude', 'security/reports'] },
   { name: 'osv-scanner', out: 'osv-scanner.sarif', image: 'ghcr.io/google/osv-scanner:latest', network: true,
@@ -192,7 +199,8 @@ export function dockerAvailable() {
 export function dockerRunArgs(s, root, reportsDir) {
   const image = process.env[`KIT_IMAGE_${s.name.toUpperCase().replace(/-/g, '_')}`] || s.image;
   const user = typeof process.getuid === 'function' ? ['--user', `${process.getuid()}:${process.getgid()}`] : [];
-  return ['run', '--rm', ...user, ...(s.network ? [] : ['--network', 'none']),
+  const env = Object.entries(s.env || {}).flatMap(([k, v]) => ['-e', `${k}=${v}`]);
+  return ['run', '--rm', ...user, ...env, ...(s.network ? [] : ['--network', 'none']),
     '-v', `${root}:/src:ro`, '-v', `${reportsDir}:/src/security/reports`, '-w', '/src',
     ...(s.dockerCmd ? ['--entrypoint', s.dockerCmd[0]] : []), image,
     ...s.args(`security/reports/${s.out}`)];
@@ -215,9 +223,15 @@ export function runScanners({ root = ROOT, only, docker = 'auto' } = {}) {
     const n = writeEmailsSarif(root, out);
     results.push({ name: 'emails', status: 'ok', via: 'kit', count: n });
   }
+  if (!only || only.includes('durcissement')) {
+    const out = path.join(dir, 'kit-durcissement.sarif');
+    const n = writeHardeningSarif(root, out);
+    results.push({ name: 'durcissement', status: 'ok', via: 'kit', count: n });
+  }
   for (const s of SCANNERS) {
     if (only && !only.includes(s.name)) continue;
-    const bin = docker === 'force' ? null : which(s.name);
+    if (s.when && !s.when(root)) { results.push({ name: s.name, status: 'ignoré' }); continue; }
+    const bin = docker === 'force' ? null : which(s.bin || s.name);
     const out = path.join(dir, s.out);
     let r;
     let via = 'local';

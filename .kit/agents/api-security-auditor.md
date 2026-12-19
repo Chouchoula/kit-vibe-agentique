@@ -4,7 +4,7 @@ description: Audit de sécurité des API, de l'authentification et de l'autorisa
 category: security
 access: read-only
 color: red
-skills: [api-authentication-authorization, conception-api, securite-par-technologie, paiements-agregateurs, emails-transactionnels]
+skills: [api-authentication-authorization, conception-api, securite-par-technologie, paiements-agregateurs, emails-transactionnels, authentification-comptes, televersement-fichiers]
 ---
 
 ## Mission

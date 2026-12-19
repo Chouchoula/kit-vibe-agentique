@@ -4,7 +4,7 @@ description: UX writer. Use to write or revise interface copy - buttons, titles,
 category: design
 access: write
 color: yellow
-skills: [ux-writing-microcopy, design-ux-utilisabilite, emails-transactionnels]
+skills: [ux-writing-microcopy, design-ux-utilisabilite, emails-transactionnels, notifications-push]
 ---
 
 ## Mission

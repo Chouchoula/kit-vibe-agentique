@@ -634,3 +634,18 @@ test('porte : une clé d\'envoi d\'e-mails côté client bloque la livraison', (
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout + r.stderr, /mail001/i);
 });
+
+test('scripts lancés par un chemin avec lien symbolique (cas de macOS) : le garde-fou bloque toujours', () => {
+  if (process.platform === 'win32') return;
+  const reel = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-reel-'));
+  assert.equal(spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', reel], { encoding: 'utf8' }).status, 0);
+  const lien = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kit-lien-')), 'projet');
+  fs.symlinkSync(reel, lien);
+  const r = spawnSync(process.execPath, [path.join(lien, '.kit/hooks/guard.mjs'), '--read-only', '--format', 'copilot'],
+    { input: JSON.stringify({ toolName: 'bash', toolArgs: { command: 'echo x > a.txt' } }), encoding: 'utf8' });
+  assert.equal(r.status, 2, 'le garde-fou doit s\'exécuter même lancé via un lien symbolique');
+  const c = spawnSync(process.execPath, [path.join(lien, '.agents/skills/design-ui-fondamentaux/scripts/contraste.mjs'), '#000000', '#ffffff'], { encoding: 'utf8' });
+  assert.match(c.stdout, /21/);
+  const p = spawnSync(process.execPath, [path.join(lien, '.agents/skills/tests-experience-automatiques/scripts/panel-utilisateurs.mjs')], { encoding: 'utf8' });
+  assert.match(p.stdout, /Usage/);
+});

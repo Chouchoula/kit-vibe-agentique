@@ -129,7 +129,9 @@ export function creerApp({ agregateur = choisirAgregateur(), journal = () => {} 
   return { serveur: http.createServer(gerer), commandes, recevoirNotification, agregateur };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// Chemins réels des deux côtés : sous macOS, /tmp et /var passent par des liens symboliques.
+const estLance = (() => { try { return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
+if (estLance) {
   const port = Number(process.env.PORT) || 3000;
   creerApp({ journal: (t, d) => console.log(t, JSON.stringify(d)) }).serveur.listen(port, () => {
     console.log(`Mini boutique sur http://localhost:${port} (agrégateur : simulateur, mode test)`);

@@ -5,7 +5,7 @@
 // - Avec --read-only (agents d'audit) : bloque en plus les commandes qui modifient fichiers, Git ou dépendances.
 // Code 2 = action refusée (le message sur stderr est renvoyé à l'agent). Code 0 = flux de permissions normal.
 // Filet de sécurité « best effort » : il complète les règles de permissions, il ne les remplace pas.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -325,5 +325,6 @@ async function main() {
   process.exit(0);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// Chemins réels des deux côtés : sous macOS, /tmp et /var passent par des liens symboliques.
+const isMain = (() => { try { return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
 if (isMain) main();

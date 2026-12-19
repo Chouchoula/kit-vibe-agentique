@@ -11,6 +11,7 @@
 //   node panel-utilisateurs.mjs bilan
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const PROFILS = [
   { id: 'presse', nom: 'Pressé', contexte: 'Tu as 2 minutes entre deux rendez-vous et tu lis en diagonale.' },
@@ -270,6 +271,8 @@ async function principal(argv) {
   return 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+// Chemins réels des deux côtés : sous macOS, /tmp et /var passent par des liens symboliques.
+const estLance = (() => { try { return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
+if (estLance) {
   principal(process.argv.slice(2)).then((c) => process.exit(c));
 }

@@ -12,6 +12,9 @@ E-mails transactionnels.
 - Scanner intégré `emails` lancé par `node .kit/kit.mjs scan` : MAIL001 clé d'envoi dans le code client et MAIL002 clé dans une variable publique (bloquants), MAIL003 lien construit depuis l'en-tête Host, MAIL004 énumération des comptes, MAIL005 jeton non cryptographique (indices à confirmer).
 - 2 tests (scanner e-mails, blocage par la porte).
 
+### Corrigé
+- **Garde-fou inactif quand le projet est ouvert par un lien symbolique** (cas courant sous macOS, où `/tmp` et `/var` en sont) : `guard.mjs` ne reconnaissait pas qu'il était lancé directement et laissait tout passer, y compris Strix et les écritures des agents en lecture seule. Les chemins sont désormais comparés après résolution des liens. Même correction pour `contraste.mjs`, `panel-utilisateurs.mjs` (qui échouait aussi sous Windows) et l'application d'exemple. Trouvé par la première exécution de l'intégration continue sur macOS ; test de non-régression ajouté.
+
 ## [4.6.0] — 2026-12-19
 Application d'exemple, comportement des utilisateurs et tests d'expérience automatiques.
 

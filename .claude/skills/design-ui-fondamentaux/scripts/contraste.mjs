@@ -107,7 +107,10 @@ function main(argv) {
 }
 
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Chemins réels des deux côtés : sous macOS, /tmp et /var passent par des liens symboliques.
+const estLance = (() => { try { return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
+if (estLance) {
   process.exitCode = main(process.argv.slice(2));
 }

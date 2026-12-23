@@ -169,7 +169,7 @@ export function scanHardening(root) {
 
     // DUR009 téléversement
     lines.forEach((l, i) => {
-      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) return;
+      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) { if (/\.py$/i.test(relp) && !limiteTeleversementPy && (/\brequest\.files\b|\bUploadFile\b/.test(l) || (/\bFile\s*\(/.test(l) && /fastapi|UploadFile/i.test(text)))) add('DUR009', relp, i + 1, 'pas de limite de taille'); return; }
       const win = lines.slice(i, i + 10).join('\n');
       if (!/limits|fileSize|maxFileSize|maxFiles/.test(win)) add('DUR009', relp, i + 1, 'pas de limite de taille');
       else if (/\bmulter\(/.test(l) && !/fileFilter/.test(win) && !/fileTypeFromBuffer|file-type|magic|mimetype/i.test(text)) add('DUR009', relp, i + 1, 'pas de filtre de type');

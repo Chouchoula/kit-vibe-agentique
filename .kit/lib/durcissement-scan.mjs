@@ -95,6 +95,7 @@ export function scanHardening(root) {
   const findings = [];
   const add = (rule, file, line, detail) => findings.push({ rule, file, line, ...(detail ? { detail } : {}) });
   const files = walk(root, root);
+  const limiteTeleversementPy = [...files, ...walk(root, root, [], /\.conf$/i)].filter((f) => !TEST.test(f)).some((f) => /MAX_CONTENT_LENGTH|client_max_body_size|limit_upload_size/.test((exists(f) ? fs.readFileSync(f, 'utf8') : '')));
   const texts = new Map();
   for (const f of files) {
     try { const t = fs.readFileSync(f, 'utf8'); if (t.length < 1_500_000) texts.set(path.relative(root, f).split(path.sep).join('/'), t); } catch { /* illisible */ }

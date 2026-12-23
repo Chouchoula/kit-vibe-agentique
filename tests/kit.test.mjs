@@ -12,9 +12,12 @@ import { defaultProfile, checkProfile } from '../.kit/lib/security.mjs';
 import { inspect, extractCommand } from '../.kit/hooks/guard.mjs';
 import { diffOutputs, loadAgents } from '../.kit/lib/build.mjs';
 import { validate } from '../.kit/lib/validate.mjs';
+import { scanHardening } from '../.kit/lib/durcissement-scan.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KIT = path.join(ROOT, '.kit', 'kit.mjs');
+test('scanner durcissement : DUR009 Flask et FastAPI, mauvais et bon cas', () => {   const flask = ['from flask import request', "f = request.files['f']"].join(String.fromCharCode(10));   const fastapi = ['from fastapi import FastAPI, UploadFile, File', 'async def up(f: UploadFile = File(...)): pass'].join(String.fromCharCode(10));   const cas = [     [{ 'app.py': flask }, true],     [{ 'app.py': flask, 'config.py': 'MAX_CONTENT_LENGTH = 1048576' }, false],     [{ 'main.py': fastapi }, true],     [{ 'main.py': fastapi, 'nginx.conf': 'client_max_body_size 1m;' }, false],     [{ 'main.py': fastapi, 'run.py': 'limit_upload_size = 1048576' }, false],   ];   for (const [fichiers, attendu] of cas) {     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur009-'));     try {       for (const [nom, contenu] of Object.entries(fichiers)) fs.writeFileSync(path.join(dir, nom), contenu);       assert.equal(scanHardening(dir).some((f) => f.rule === 'DUR009'), attendu, JSON.stringify(fichiers));     } finally { fs.rmSync(dir, { recursive: true, force: true }); }   } });
+
 const future = '2999-01-01';
 const past = '2000-01-01';
 

@@ -29,7 +29,7 @@ export const RULES = [
   { id: 'DUR008', name: 'fichier-secret-expose', severity: '9.5', level: 'error', category: 'secret', point: 23,
     text: 'Fichier d\'environnement ou clé privée dans un dossier servi publiquement : les secrets sont téléchargeables. Le retirer, puis révoquer et remplacer les secrets.' },
   { id: 'DUR009', name: 'televersement-sans-limite', severity: '6.5', level: 'error', point: 18,
-    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy) : déni de service et dépôt de fichiers dangereux. Fixer limits.fileSize et vérifier le contenu réel du fichier.' },
+    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy, Flask, FastAPI) : déni de service et dépôt de fichiers dangereux. Fixer limits.fileSize et vérifier le contenu réel du fichier.' },
   { id: 'DUR010', name: 'en-tetes-securite-absents', severity: '5.5', level: 'warning', point: 14,
     text: 'Aucun en-tête de sécurité visible (helmet, Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) pour ce serveur web. Les ajouter, HSTS compris pour imposer HTTPS.' },
   { id: 'DUR011', name: 'https-non-impose', severity: '5.5', level: 'warning', point: 4,

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, readText, readJson, rel, walk } from './util.mjs';
+import { fichiersIncomplets } from './scaffold.mjs';
 import { loadAgents, loadCommands, loadSkills, loadVendored, diffOutputs, CATEGORIES, ACCESS, NAME_RE, isKitRepo, getLang, I18N_DIR, PATHS } from './build.mjs';
 import { parseFrontmatter } from './frontmatter.mjs';
 import { readProfile, checkProfile, FINDINGS_PATH } from './security.mjs';
@@ -120,6 +121,9 @@ export function validate({ checkSync = true } = {}) {
     if (!cm.description) E(`${where} : description manquante`);
     if (cm.agent && cm.agent !== 'agent' && !seen.has(cm.agent)) E(`${where} : agent inconnu « ${cm.agent} »`);
   }
+
+  // Squelettes créés par « kit new » et pas encore remplis
+  for (const f of fichiersIncomplets(vendored)) E(`${f} : il reste des parties « À COMPLÉTER » / « TO COMPLETE » à écrire`);
 
   // Traductions : chaque agent, commande et skill du kit existe en anglais, avec les mêmes réglages.
   if (isKitRepo()) checkTranslations({ E, W, vendored });

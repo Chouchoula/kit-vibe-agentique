@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/agents-26-8A2BE2" alt="26 agents">
   <img src="https://img.shields.io/badge/skills-62-2ea44f" alt="62 skills">
   <img src="https://img.shields.io/badge/OWASP-ASVS%205.0-black" alt="OWASP ASVS 5.0">
+  <a href="CONTRIBUTING.fr.md"><img src="https://img.shields.io/badge/contributions-bienvenues-brightgreen" alt="Contributions bienvenues"></a>
 </p>
 
 <p align="center">
@@ -147,7 +148,14 @@ node .kit/kit.mjs validate   # vérifier tout le kit
 
 ## Contribuer
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md). Signaler une vulnérabilité : [SECURITY.md](SECURITY.md).
+**Première contribution ? Tu es le bienvenu, aucune expérience n'est nécessaire.** Le français et l'anglais conviennent.
+
+- **Choisir une tâche** : [dix tâches prêtes à prendre](docs/PREMIERES-CONTRIBUTIONS.md) (cas de déclenchement, règles de scanner, traductions, nouvelles skills) et l'étiquette [`good first issue`](https://github.com/Chouchoula/kit-vibe-agentique/labels/good%20first%20issue).
+- **Commencer en 15 minutes** : copie du dépôt (fork), `npm run check` (rien à installer), modification, pull request — pas à pas dans [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md).
+- **Nouvelle skill, nouvel agent ou nouvelle commande** : `node .kit/kit.mjs new skill <nom>` crée le squelette en français et en anglais ; `validate` le refuse tant que tout n'est pas écrit.
+- **De l'aide** : ouvre ta pull request en brouillon et pose ta question dedans. Un mainteneur répond sous une semaine, et ton premier ticket ou ta première pull request reçoit un message d'accueil.
+
+Signaler une vulnérabilité : [SECURITY.md](SECURITY.md) (jamais dans un ticket public).
 
 ## Licence
 

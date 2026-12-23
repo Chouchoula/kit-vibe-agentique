@@ -738,6 +738,53 @@ test('scanners : gitleaks lit aussi l\'historique Git, et /securiser couvre les 
   assert.ok(fs.existsSync(path.join(ROOT, '.claude/commands/securiser.md')));
 });
 
+test('kit new : squelettes FR + EN, refusés par validate tant qu\'ils ne sont pas remplis', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-new-'));
+  // Copie légère du kit : sources, scripts et fichiers obligatoires suffisent.
+  for (const f of ['.kit', '.agents', '.claude', '.codex', '.github', 'docs', 'security', 'AGENTS.md', 'README.md', 'LICENSE', 'package.json']) {
+    fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+  }
+  const kit = (...a) => spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), ...a], { cwd: dir, encoding: 'utf8' });
+  assert.equal(kit('new', 'skill', 'cartes-hors-ligne').status, 0);
+  assert.equal(kit('new', 'agent', 'testeur-hors-ligne', '--acces', 'write').status, 0);
+  assert.equal(kit('new', 'commande', 'hors-ligne', '--en', 'offline').status, 0);
+  for (const f of ['.agents/skills/cartes-hors-ligne/SKILL.md', '.kit/i18n/en/skills/cartes-hors-ligne/SKILL.md', '.kit/agents/testeur-hors-ligne.md',
+    '.kit/i18n/en/agents/testeur-hors-ligne.md', '.kit/commands/hors-ligne.md', '.kit/i18n/en/commands/hors-ligne.md']) assert.ok(fs.existsSync(path.join(dir, f)), f);
+  assert.equal(kit('new', 'skill', 'cartes-hors-ligne').status, 1, 'ne remplace jamais un fichier existant');
+  assert.equal(kit('new', 'skill', 'Mauvais_Nom').status, 1);
+  kit('build');
+  const v = kit('validate');
+  assert.equal(v.status, 1);
+  assert.match(v.stdout + v.stderr, /À COMPLÉTER/);
+  for (const f of ['.agents/skills/cartes-hors-ligne/SKILL.md', '.kit/i18n/en/skills/cartes-hors-ligne/SKILL.md', '.kit/agents/testeur-hors-ligne.md',
+    '.kit/i18n/en/agents/testeur-hors-ligne.md', '.kit/commands/hors-ligne.md', '.kit/i18n/en/commands/hors-ligne.md']) {
+    const p = path.join(dir, f);
+    fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/À COMPLÉTER/g, 'contenu rédigé').replace(/TO COMPLETE/g, 'written content'));
+  }
+  kit('build');
+  const ok = kit('validate');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+});
+
+test('accueil des contributeurs : guides, premières tâches et formulaires cohérents', () => {
+  const issues = JSON.parse(fs.readFileSync(path.join(ROOT, '.github/premieres-issues.json'), 'utf8'));
+  const labels = new Set(issues.labels.map((l) => l.name));
+  assert.equal(issues.issues.length, 10);
+  for (const i of issues.issues) {
+    assert.match(i.title, / \/ /, 'titre bilingue');
+    assert.match(i.body, /\*\*FR\*\*[\s\S]*\*\*EN\*\*/, 'texte bilingue');
+    for (const l of i.labels) assert.ok(labels.has(l), `étiquette déclarée : ${l}`);
+  }
+  for (const f of ['docs/PREMIERES-CONTRIBUTIONS.md', 'docs/FIRST-CONTRIBUTIONS.md']) {
+    assert.equal(fs.readFileSync(path.join(ROOT, f), 'utf8').match(/^### \d+\./gm).length, 10, f);
+  }
+  for (const f of ['CONTRIBUTING.md', 'CONTRIBUTING.fr.md']) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), /kit\.mjs new skill/);
+  const accueil = fs.readFileSync(path.join(ROOT, '.github/workflows/bienvenue.yml'), 'utf8');
+  assert.doesNotMatch(accueil, /uses:/, 'aucune action tierce');
+  assert.doesNotMatch(accueil, /actions\/checkout/, 'aucun code de pull request récupéré');
+  assert.doesNotMatch(accueil.split('run:')[1], /\$\{\{/, 'aucune valeur de l\'événement injectée dans le script');
+});
+
 test('scripts lancés par un chemin avec lien symbolique (cas de macOS) : le garde-fou bloque toujours', () => {
   if (process.platform === 'win32') return;
   const reel = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-reel-'));

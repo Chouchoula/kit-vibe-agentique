@@ -1,0 +1,41 @@
+name: Bienvenue
+
+# Accueille la première issue ou pull request d'une personne. Aucune action tierce et aucun code
+# de la pull request n'est récupéré ni exécuté : pull_request_target est donc sans risque ici.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  accueil:
+    if: github.actor != 'dependabot[bot]' && github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Message pour une première contribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AUTEUR: ${{ github.event.sender.login }}
+          NUMERO: ${{ github.event.issue.number || github.event.pull_request.number }}
+          GENRE: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+        run: |
+          set -euo pipefail
+          n=$(gh api -X GET search/issues -f q="repo:$REPO author:$AUTEUR" --jq .total_count)
+          if [ "$n" -gt 1 ]; then echo "Pas une première contribution ($n)."; exit 0; fi
+          if [ "$GENRE" = pr ]; then
+            msg="Merci pour ta première pull request ! 🎉 Un mainteneur répond sous une semaine. En attendant : \`npm run check\` doit passer, et la liste du modèle de pull request dit quoi vérifier. Une question ? Pose-la ici, même petite.
+
+          Thanks for your first pull request! 🎉 A maintainer answers within a week. Meanwhile, \`npm run check\` must pass, and the pull request template lists what to check. Any question is welcome here."
+            gh pr comment "$NUMERO" --repo "$REPO" --body "$msg"
+          else
+            msg="Merci pour ton premier ticket ! Un mainteneur répond sous une semaine. Envie de contribuer au code ? Le guide [CONTRIBUTING.fr.md](../blob/main/CONTRIBUTING.fr.md) et les [premières contributions](../blob/main/docs/PREMIERES-CONTRIBUTIONS.md) sont faits pour ça.
+
+          Thanks for your first issue! A maintainer answers within a week. Want to contribute code? See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) and the [first contributions](../blob/main/docs/FIRST-CONTRIBUTIONS.md)."
+            gh issue comment "$NUMERO" --repo "$REPO" --body "$msg"
+          fi

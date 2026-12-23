@@ -9,6 +9,7 @@ import { init } from './lib/init.mjs';
 import { setLevel, readProfile, LEVELS } from './lib/security.mjs';
 import { runGate, printGate, runScanners } from './lib/gate.mjs';
 import { status, doctor } from './lib/status.mjs';
+import { scaffold } from './lib/scaffold.mjs';
 import path from 'node:path';
 
 const VERSION = readJson(path.join(ROOT, 'package.json'), { version: '4.0.0' }).version;
@@ -32,6 +33,8 @@ ${c.bold('Usage')} : node .kit/kit.mjs <commande> [options]
   ${c.cyan('strix-import')} [--run dossier] [--partiel]  Copie le SARIF du dernier run Strix vers security/reports
   ${c.cyan('gate')} [--scan]                Porte de livraison : code 1 si un constat bloque
   ${c.cyan('ux')} [dossier] [--strict]        Scanner d'expérience (accessibilité, formulaires, motifs trompeurs) → ux/rapport-ux.md
+  ${c.cyan('new')} skill|agent|commande <nom>  Crée le squelette (français + anglais dans le dépôt du kit)
+        --categorie dev|design|security|coordination   --acces read-only|write   --en <nom anglais de la commande>
   ${c.cyan('build')}                        Régénère agents, commandes, skills Claude et inventaire
   ${c.cyan('validate')}                     Vérifie skills, agents, synchronisation et profil
   ${c.cyan('version')}                      Affiche la version
@@ -53,6 +56,15 @@ async function main() {
     case 'version':
       console.log(VERSION);
       return 0;
+    case 'new': {
+      const [type, nom] = rest;
+      try {
+        const crees = scaffold(type, nom, { categorie: args.categorie, acces: args.acces, en: args.en });
+        for (const f of crees) log.ok(`créé : ${f}`);
+        log.info('Remplace chaque « À COMPLÉTER » / « TO COMPLETE », ajoute au moins un cas dans .kit/evals/declenchement.json (et sa traduction) pour une skill, puis : npm run check');
+        return 0;
+      } catch (e) { log.err(e.message); return 1; }
+    }
     case 'build':
       build();
       return 0;

@@ -1,0 +1,42 @@
+name: Nouvelle skill ou nouvel agent / New skill or agent
+description: Proposer une skill ou un agent avant de l'écrire / Propose a skill or agent before writing it
+labels: [skill]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        On en discute ici avant que tu écrives, pour vérifier que ça ne double pas une skill existante (liste : `docs/INVENTORY.md`).
+        Ensuite, `node .kit/kit.mjs new skill <nom>` crée le squelette. / We discuss it here first, to avoid duplicating an existing skill; then `kit new skill <name>` creates the skeleton.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options: [Skill, Agent, Commande / Command]
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Nom proposé / Proposed name
+      placeholder: "hors-ligne-d-abord"
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: Quand doit-elle servir ? / When should it be used?
+      description: 3 demandes réalistes qui doivent la déclencher. / 3 realistic requests that should trigger it.
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: Ce qu'elle apprend aux agents / What it teaches the agents
+      description: Règles principales, sources fiables (avec date). / Main rules, reliable sources (dated).
+    validations:
+      required: true
+  - type: dropdown
+    id: write
+    attributes:
+      label: Veux-tu l'écrire toi-même ? / Do you want to write it yourself?
+      options: [Oui / Yes, "Avec de l'aide / With help", Non / No]

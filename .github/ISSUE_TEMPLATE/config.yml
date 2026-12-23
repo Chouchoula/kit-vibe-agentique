@@ -3,3 +3,6 @@ contact_links:
   - name: Signaler une vulnérabilité / Report a vulnerability
     url: https://github.com/Chouchoula/kit-vibe-agentique/security/advisories/new
     about: Merci de ne pas ouvrir d'issue publique pour une faille. / Please report privately.
+  - name: Guide de contribution / Contributing guide
+    url: https://github.com/Chouchoula/kit-vibe-agentique/blob/main/CONTRIBUTING.fr.md
+    about: Première contribution en 15 minutes, tâches pour débutants. / First contribution in 15 minutes, beginner tasks.

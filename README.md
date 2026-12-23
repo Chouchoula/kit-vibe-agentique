@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/OWASP-ASVS%205.0-black" alt="OWASP ASVS 5.0">
   <img src="https://img.shields.io/badge/dependencies-0-success" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20FR-0a7ea4" alt="English and French">
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen" alt="Contributions welcome"></a>
 </p>
 
 <p align="center">
@@ -215,7 +216,14 @@ To let agents connect CLIs and MCP servers without ever seeing your secrets, you
 
 ## Contributing
 
-Issues and PRs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+**First contribution? You are welcome here — no experience required.** English and French both work.
+
+- **Pick a task**: [ten ready-to-take tasks](docs/FIRST-CONTRIBUTIONS.md) (trigger cases, scanner rules, translations, new skills) and the [`good first issue`](https://github.com/Chouchoula/kit-vibe-agentique/labels/good%20first%20issue) label.
+- **Start in 15 minutes**: fork, `npm run check` (nothing to install), change, pull request — step by step in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **New skill, agent or command**: `node .kit/kit.mjs new skill <name>` creates the French and English skeleton; `validate` refuses it until every part is written.
+- **Help**: open your pull request as a draft and ask in it. A maintainer answers within a week, and your first issue or pull request gets a welcome message.
+
+Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

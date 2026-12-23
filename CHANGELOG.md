@@ -4,6 +4,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 
 ## [Non publié]
 
+## [4.9.0] — 2026-12-23
+Accueil des contributeurs.
+
+### Ajouté
+- **Commande `node .kit/kit.mjs new skill|agent|commande <nom>`** : crée le squelette en français et, dans le dépôt du kit, en anglais, avec les parties à écrire marquées « À COMPLÉTER » / « TO COMPLETE ». `validate` refuse tant qu'il en reste, pour qu'aucun squelette vide ne soit fusionné.
+- **Guides de contribution** réécrits en anglais (`CONTRIBUTING.md`) et en français (`CONTRIBUTING.fr.md`) : première contribution en 15 minutes, création d'une skill pas à pas, traduction obligatoire mais aide possible, règles des scanners, délai de réponse d'une semaine.
+- **Dix premières tâches** (`docs/PREMIERES-CONTRIBUTIONS.md`, `docs/FIRST-CONTRIBUTIONS.md`, `.github/premieres-issues.json` avec leurs étiquettes) tirées des vrais manques du kit : cas de déclenchement absents, CORS et téléversement en Python, traduction du README, GIF de `/securiser`, skills hors ligne et internationalisation, deuxième application d'exemple, analyse PowerShell.
+- **Formulaires de ticket** « Nouvelle skill ou nouvel agent » et « Scanner (faux positif, faille manquée) » ; lien vers le guide dans le choix du ticket ; modèle de pull request complété (traduction, cas de déclenchement, tests de règle).
+- **Message de bienvenue** automatique sur la première issue ou pull request d'une personne (`.github/workflows/bienvenue.yml`), sans action tierce ni exécution du code proposé.
+- Badges « contributions bienvenues » et section « Contribuer » détaillée dans les deux README ; 2 tests.
+
 ## [4.8.0] — 2026-12-19
 Authentification, fichiers, notifications push et les 26 points de sécurité.
 

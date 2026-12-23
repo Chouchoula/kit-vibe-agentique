@@ -1,0 +1,39 @@
+name: Scanner (faux positif, règle manquée) / Scanner (false positive, missed flaw)
+description: Un scanner intégré signale du code correct, ou rate une faille / A built-in scanner flags correct code or misses a flaw
+labels: [scanner]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Problème / Problem
+      options: ["Faux positif : code correct signalé / False positive", "Faille manquée / Missed flaw", "Nouvelle règle / New rule"]
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Règle / Rule
+      placeholder: "DUR012, PAY003, MAIL004, UX005…"
+  - type: textarea
+    id: code
+    attributes:
+      label: Extrait minimal / Minimal snippet
+      description: Le plus petit code qui reproduit le problème, sans aucun vrai secret. / Smallest code that reproduces it, no real secret.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu / Expected result
+    validations:
+      required: true
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Sécurité / Security
+      options:
+        - label: Aucun secret, jeton ni donnée personnelle dans ce ticket. / No secret, token or personal data in this issue.
+          required: true
+        - label: Ce n'est pas une faille du kit lui-même (sinon, signalement privé). / This is not a vulnerability in the kit itself (otherwise, report privately).
+          required: true

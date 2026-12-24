@@ -1,0 +1,42 @@
+name: Publier sur npm
+
+# Lancement à la main uniquement (onglet Actions › « Publier sur npm » › Run workflow).
+# Le paquet est « mis en attente » (npm stage publish) : rien n'est installable tant que le
+# mainteneur ne l'a pas approuvé sur npmjs.com avec sa double authentification.
+# Le jeton NPM_TOKEN est un jeton npm granulaire « Read and write (stage only) » : il ne peut pas
+# publier directement, seulement proposer une version.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publier-npm
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm récent (11.15 ou plus, nécessaire pour stage publish)
+        run: npm install -g npm@latest && npm --version
+      - name: Vérifications du kit
+        run: npm run check
+      - name: Contrôle du contenu du paquet
+        run: npm pack --dry-run
+      - name: Mettre la version en attente sur npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::Le secret NPM_TOKEN est absent : Settings › Secrets and variables › Actions › New repository secret."
+            exit 1
+          fi
+          npm stage publish --access public
+          echo "Version en attente : à approuver sur npmjs.com (onglet Staged Packages)."

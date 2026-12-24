@@ -29,7 +29,7 @@ export const RULES = [
   { id: 'DUR008', name: 'fichier-secret-expose', severity: '9.5', level: 'error', category: 'secret', point: 23,
     text: 'Fichier d\'environnement ou clé privée dans un dossier servi publiquement : les secrets sont téléchargeables. Le retirer, puis révoquer et remplacer les secrets.' },
   { id: 'DUR009', name: 'televersement-sans-limite', severity: '6.5', level: 'error', point: 18,
-    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy) : déni de service et dépôt de fichiers dangereux. Fixer limits.fileSize et vérifier le contenu réel du fichier.' },
+    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy, Flask, FastAPI) : déni de service et dépôt de fichiers dangereux. Fixer limits.fileSize et vérifier le contenu réel du fichier.' },
   { id: 'DUR010', name: 'en-tetes-securite-absents', severity: '5.5', level: 'warning', point: 14,
     text: 'Aucun en-tête de sécurité visible (helmet, Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) pour ce serveur web. Les ajouter, HSTS compris pour imposer HTTPS.' },
   { id: 'DUR011', name: 'https-non-impose', severity: '5.5', level: 'warning', point: 4,
@@ -95,6 +95,7 @@ export function scanHardening(root) {
   const findings = [];
   const add = (rule, file, line, detail) => findings.push({ rule, file, line, ...(detail ? { detail } : {}) });
   const files = walk(root, root);
+  const limiteTeleversementPy = [...files, ...walk(root, root, [], /\.conf$/i)].filter((f) => !TEST.test(f)).some((f) => /MAX_CONTENT_LENGTH|client_max_body_size|limit_upload_size/.test((exists(f) ? fs.readFileSync(f, 'utf8') : '')));
   const texts = new Map();
   for (const f of files) {
     try { const t = fs.readFileSync(f, 'utf8'); if (t.length < 1_500_000) texts.set(path.relative(root, f).split(path.sep).join('/'), t); } catch { /* illisible */ }
@@ -168,7 +169,7 @@ export function scanHardening(root) {
 
     // DUR009 téléversement
     lines.forEach((l, i) => {
-      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) return;
+      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) { if (/\.py$/i.test(relp) && !limiteTeleversementPy && (/\brequest\.files\b|\bUploadFile\b/.test(l) || (/\bFile\s*\(/.test(l) && /fastapi|UploadFile/i.test(text)))) add('DUR009', relp, i + 1, 'pas de limite de taille'); return; }
       const win = lines.slice(i, i + 10).join('\n');
       if (!/limits|fileSize|maxFileSize|maxFiles/.test(win)) add('DUR009', relp, i + 1, 'pas de limite de taille');
       else if (/\bmulter\(/.test(l) && !/fileFilter/.test(win) && !/fileTypeFromBuffer|file-type|magic|mimetype/i.test(text)) add('DUR009', relp, i + 1, 'pas de filtre de type');

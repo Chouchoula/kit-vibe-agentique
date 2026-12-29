@@ -1,7 +1,7 @@
 // Installation du kit dans un dépôt de projet existant, sans écraser les fichiers de l'utilisateur.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, copyDir, log, rel, c } from './util.mjs';
+import { ROOT, copyDir, log, rel, c, t, kitVersion } from './util.mjs';
 import { spawnSync } from 'node:child_process';
 import { build, diffOutputs, getLang, I18N_DIR, CONFIG_PATH } from './build.mjs';
 import { setLevel, PROFILE_PATH } from './security.mjs';
@@ -21,6 +21,8 @@ const PAYLOAD = [
   ['security/SECURITY-LEVELS.md', 'security/SECURITY-LEVELS.md', true],
   ['security/TOOLS.md', 'security/TOOLS.md', true],
   ['security/findings.example.json', 'security/findings.example.json', true],
+  // Suivie par la commande /securiser (/harden) : sans elle, l'agent n'a pas la liste des 26 points.
+  ['docs/CHECKLIST-SECURITE.md', 'docs/CHECKLIST-SECURITE.md', true],
   ['security/reports/.gitkeep', 'security/reports/.gitkeep', true],
   ['.claude/settings.json', '.claude/settings.json', false],
   ['AGENTS.md', 'AGENTS.md', false],
@@ -32,20 +34,26 @@ const PAYLOAD = [
 
 export function init(target, { force = false, update = false, level, lang, workflow = true } = {}) {
   const dest = path.resolve(target);
-  if (!fs.existsSync(dest) || !fs.statSync(dest).isDirectory()) throw new Error(`Dossier cible introuvable : ${dest}`);
-  if (dest === ROOT) throw new Error('La cible est le kit lui-même. Indique le dossier de ton projet.');
+  if (!fs.existsSync(dest) || !fs.statSync(dest).isDirectory()) throw new Error(t(`Dossier cible introuvable : ${dest}`, `Target folder not found: ${dest}`));
+  if (dest === ROOT) throw new Error(t('La cible est le kit lui-même. Indique le dossier de ton projet.', 'The target is the kit itself. Give your project folder.'));
   // Dans le dépôt du kit, régénère si besoin. Installé par npm (npx, global), le paquet est
   // déjà synchronisé et son dossier peut être en lecture seule : on ne réécrit que si nécessaire.
   try {
     if (diffOutputs().length) build({ quiet: true });
   } catch (e) {
-    log.warn(`Fichiers générés du kit non régénérés (${e.code || e.message}) : copie de la version publiée.`);
+    log.warn(t(`Fichiers générés du kit non régénérés (${e.code || e.message}) : copie de la version publiée.`, `Generated kit files not rebuilt (${e.code || e.message}): copying the published version.`));
   }
   // Langue : celle demandée, sinon celle déjà choisie pour ce projet, sinon le français.
   const finalLang = lang || getLang(dest);
   const i18n = (src) => {
     if (finalLang === 'fr') return src;
-    const map = { 'AGENTS.md': 'AGENTS.md', '.kit/templates/CLAUDE.md': 'CLAUDE.md' };
+    if (src === 'docs/CHECKLIST-SECURITE.md') return 'docs/SECURITY-CHECKLIST.md';
+    const map = {
+      'AGENTS.md': 'AGENTS.md', '.kit/templates/CLAUDE.md': 'CLAUDE.md',
+      'security/SECURITY-LEVELS.md': 'security/SECURITY-LEVELS.md', 'security/TOOLS.md': 'security/TOOLS.md',
+      'security/findings.example.json': 'security/findings.example.json',
+      '.kit/templates/workflows/kit-security-gate.yml': 'workflows/kit-security-gate.yml',
+    };
     return map[src] ? path.relative(ROOT, path.join(I18N_DIR, finalLang, map[src])) : src;
   };
 
@@ -55,7 +63,7 @@ export function init(target, { force = false, update = false, level, lang, workf
   for (const [src, dst, managed] of PAYLOAD) {
     if (!workflow && dst.includes('workflows')) continue;
     const from = path.join(ROOT, i18n(src));
-    const to = path.join(dest, dst);
+    const to = path.join(dest, src === 'docs/CHECKLIST-SECURITE.md' ? i18n(src) : dst);
     if (!fs.existsSync(from)) continue;
     const overwrite = force || (update && managed);
     if (fs.statSync(from).isDirectory()) {
@@ -73,6 +81,8 @@ export function init(target, { force = false, update = false, level, lang, workf
       skipped.push(to);
     }
   }
+  // La version du kit : le package.json du projet est celui de l'utilisateur, pas le nôtre.
+  fs.writeFileSync(path.join(dest, '.kit', 'VERSION'), kitVersion() + '\n');
   // Version anglaise : mémoriser la langue, remplacer le texte des skills du kit, régénérer les agents.
   if (finalLang !== 'fr' || fs.existsSync(CONFIG_PATH(dest))) {
     const cfgPath = CONFIG_PATH(dest);
@@ -95,7 +105,7 @@ export function init(target, { force = false, update = false, level, lang, workf
   }
   if (finalLang !== 'fr' || update || force) {
     const r = spawnSync(process.execPath, [path.join(dest, '.kit', 'kit.mjs'), 'build'], { cwd: dest, encoding: 'utf8' });
-    if (r.status !== 0) log.warn(`Régénération dans le projet en échec : ${(r.stderr || r.stdout).trim()}`);
+    if (r.status !== 0) log.warn(t(`Régénération dans le projet en échec : ${(r.stderr || r.stdout).trim()}`, `Rebuild in the project failed: ${(r.stderr || r.stdout).trim()}`));
   }
 
   const profilePath = PROFILE_PATH(dest);

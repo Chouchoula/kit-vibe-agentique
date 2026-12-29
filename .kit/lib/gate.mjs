@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, readJson, listFiles, rel, which, log } from './util.mjs';
-import { readProfile, checkProfile, FINDINGS_PATH, REPORTS_DIR, LEVELS } from './security.mjs';
+import { ROOT, readJson, listFiles, rel, which, log, t, messageLang } from './util.mjs';
+import { readProfile, checkProfile, levelLabel, FINDINGS_PATH, REPORTS_DIR } from './security.mjs';
 import { writePaymentsSarif } from './paiements-scan.mjs';
 import { writeEmailsSarif } from './emails-scan.mjs';
 import { writeHardeningSarif } from './durcissement-scan.mjs';
@@ -47,7 +47,7 @@ export function parseSarif(file) {
       const isSecret = SECRET_TOOLS.test(tool) || r.properties?.category === 'secret' || rule?.properties?.category === 'secret';
       out.push({
         id: `sarif:${tool}:${r.ruleId}:${uri}:${line}`.toLowerCase(),
-        title: (r.message?.text || r.ruleId || 'Constat').slice(0, 160),
+        title: (r.message?.text || r.ruleId || t('Constat', 'Finding')).slice(0, 160),
         severity: isSecret ? 'critical' : sarifSeverity(r, rules.get(r.ruleId)),
         // Strix ne publie que des failles prouvées par une preuve d'exploitation : « confirmed ».
         status: validated ? 'confirmed' : 'potential',
@@ -70,7 +70,7 @@ export function loadFindings(root = ROOT) {
     try {
       scanned.push(...parseSarif(path.join(reportsDir, f)));
     } catch (e) {
-      log.warn(`Rapport SARIF ignoré (${f}) : ${e.message}`);
+      log.warn(t(`Rapport SARIF ignoré (${f}) : ${e.message}`, `SARIF report skipped (${f}): ${e.message}`));
     }
   }
   const merged = [...manual.map((f) => ({ ...f, source: f.source || 'security/findings.json' }))];
@@ -82,11 +82,11 @@ export function loadFindings(root = ROOT) {
 }
 
 export function validException(ex, now = Date.now()) {
-  if (!ex || typeof ex !== 'object') return 'exception absente';
-  if (!ex.approved_by) return 'approbateur humain absent';
-  if (!ex.justification) return 'justification absente';
-  if (!ex.expires || Number.isNaN(Date.parse(ex.expires))) return 'date d\'expiration absente';
-  if (Date.parse(ex.expires) < now) return `exception expirée le ${ex.expires}`;
+  if (!ex || typeof ex !== 'object') return t('exception absente', 'exception missing');
+  if (!ex.approved_by) return t('approbateur humain absent', 'no human approver');
+  if (!ex.justification) return t('justification absente', 'no justification');
+  if (!ex.expires || Number.isNaN(Date.parse(ex.expires))) return t('date d\'expiration absente', 'no expiry date');
+  if (Date.parse(ex.expires) < now) return t(`exception expirée le ${ex.expires}`, `exception expired on ${ex.expires}`);
   return null;
 }
 
@@ -116,9 +116,9 @@ export function evaluate({ profile, findings, now = Date.now() }) {
     let status = f.status;
     if (status === 'accepted') {
       const problem = validException(f.exception, now);
-      if (!problem) { notes.push(`${f.id} : exception active jusqu'au ${f.exception.expires} (approuvée par ${f.exception.approved_by})`); continue; }
+      if (!problem) { notes.push(t(`${f.id} : exception active jusqu'au ${f.exception.expires} (approuvée par ${f.exception.approved_by})`, `${f.id}: exception active until ${f.exception.expires} (approved by ${f.exception.approved_by})`)); continue; }
       status = 'confirmed';
-      blockers.push({ finding: f, rule: 'exception_invalide', reason: `exception refusée : ${problem}` });
+      blockers.push({ finding: f, rule: 'exception_invalide', reason: t(`exception refusée : ${problem}`, `exception refused: ${problem}`) });
       continue;
     }
     const rule = ruleFor({ ...f, status });
@@ -149,10 +149,9 @@ export function runGate({ root = ROOT } = {}) {
 
 export function printGate(result, { lang } = {}) {
   const { blockers, warnings, notes, profile } = result;
-  let L = lang;
-  if (!L) { try { L = JSON.parse(fs.readFileSync(path.join(ROOT, 'kit.config.json'), 'utf8')).lang === 'en' ? 'en' : 'fr'; } catch { L = 'fr'; } }
+  const L = lang || messageLang();
   const en = L === 'en';
-  log.title(en ? `Security gate — profile ${profile.profile} (${LEVELS[profile.profile]?.labelEn || profile.label})` : `Porte de sécurité — profil ${profile.profile} (${profile.label})`);
+  log.title(en ? `Security gate — profile ${profile.profile} (${levelLabel(profile.profile, 'en')})` : `Porte de sécurité — profil ${profile.profile} (${levelLabel(profile.profile, 'fr')})`);
   for (const n of notes) log.info(typeof n === 'string' ? n : n[en ? 'en' : 'fr']);
   for (const w of warnings) log.warn(`${w.finding.id} — ${w.finding.title} [${w.reason}] (${w.finding.source || ''})`);
   for (const b of blockers) log.err(`${b.finding.id} — ${b.finding.title} [${b.reason}] (${b.finding.source || ''})`);
@@ -187,6 +186,14 @@ export const SCANNERS = [
     args: (o) => ['fs', '.', '--scanners', 'vuln,misconfig', '--format', 'sarif', '--output', o, '--quiet', '--skip-dirs', 'security/reports'] },
 ];
 
+// Les identifiants internes des scanners sont en français ; en anglais, on affiche et on accepte aussi un nom anglais.
+const SCANNER_EN = { paiements: 'payments', emails: 'emails', durcissement: 'hardening', 'gitleaks-historique': 'gitleaks-history' };
+export const scannerLabel = (name) => (messageLang() === 'en' ? SCANNER_EN[name] || name : name);
+export function scannerId(name) {
+  const n = String(name).trim();
+  return Object.keys(SCANNER_EN).find((k) => SCANNER_EN[k] === n) || n;
+}
+
 /** Docker est-il installé et son service démarré ? */
 export function dockerAvailable() {
   const bin = which('docker');
@@ -212,6 +219,7 @@ export function runScanners({ root = ROOT, only, docker = 'auto' } = {}) {
   fs.mkdirSync(dir, { recursive: true });
   const results = [];
   let dockerBin;
+  only = only?.map(scannerId);
   // Scanner intégré, toujours disponible : contrôles des intégrations de paiement.
   if (!only || only.includes('paiements')) {
     const out = path.join(dir, 'kit-paiements.sarif');
@@ -236,13 +244,13 @@ export function runScanners({ root = ROOT, only, docker = 'auto' } = {}) {
     let r;
     let via = 'local';
     if (bin) {
-      log.info(`${s.name} : analyse en cours…`);
+      log.info(t(`${s.name} : analyse en cours…`, `${scannerLabel(s.name)}: scanning…`));
       r = spawnSync(bin, s.args(out), { cwd: root, stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8', shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin) });
     } else {
       if (dockerBin === undefined) dockerBin = docker === 'never' ? null : dockerAvailable();
       if (!dockerBin) { results.push({ name: s.name, status: 'absent' }); continue; }
       via = 'docker';
-      log.info(`${s.name} : analyse en cours (image Docker ${s.image})…`);
+      log.info(t(`${s.name} : analyse en cours (image Docker ${s.image})…`, `${scannerLabel(s.name)}: scanning (Docker image ${s.image})…`));
       r = spawnSync(dockerBin, dockerRunArgs(s, root, dir), { cwd: root, stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' });
     }
     const produced = fs.existsSync(out);
@@ -258,7 +266,7 @@ export function runScanners({ root = ROOT, only, docker = 'auto' } = {}) {
  */
 export function importStrix({ root = ROOT, run, partial = false } = {}) {
   const base = path.join(root, 'strix_runs');
-  if (!fs.existsSync(base)) return { ok: false, reason: 'aucun dossier strix_runs/ : lance Strix d\'abord' };
+  if (!fs.existsSync(base)) return { ok: false, reason: t('aucun dossier strix_runs/ : lance Strix d\'abord', 'no strix_runs/ folder: run Strix first') };
   let dir = run ? path.resolve(root, run) : null;
   if (!dir) {
     const runs = fs.readdirSync(base).map((n) => path.join(base, n))
@@ -266,13 +274,13 @@ export function importStrix({ root = ROOT, run, partial = false } = {}) {
       .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
     dir = runs[0];
   }
-  if (!dir || !fs.existsSync(path.join(dir, 'run.json'))) return { ok: false, reason: 'run Strix introuvable (run.json absent)' };
+  if (!dir || !fs.existsSync(path.join(dir, 'run.json'))) return { ok: false, reason: t('run Strix introuvable (run.json absent)', 'Strix run not found (no run.json)') };
   const info = readJson(path.join(dir, 'run.json'), {});
-  const status = info.status || 'inconnu';
+  const status = info.status || t('inconnu', 'unknown');
   const sarif = path.join(dir, 'findings.sarif');
-  if (!fs.existsSync(sarif)) return { ok: false, reason: `findings.sarif absent dans ${rel(dir)}`, status };
+  if (!fs.existsSync(sarif)) return { ok: false, reason: t(`findings.sarif absent dans ${rel(dir)}`, `findings.sarif missing in ${rel(dir)}`), status };
   if (status !== 'completed' && !partial) {
-    return { ok: false, status, reason: `run « ${status} » et non « completed » (budget épuisé ou arrêt) : la couverture est incomplète. Relance avec un --max-budget plus élevé, ou importe avec --partiel en le signalant dans le rapport.` };
+    return { ok: false, status, reason: t(`run « ${status} » et non « completed » (budget épuisé ou arrêt) : la couverture est incomplète. Relance avec un --max-budget plus élevé, ou importe avec --partiel en le signalant dans le rapport.`, `run is "${status}", not "completed" (budget used up or stopped): coverage is incomplete. Run again with a higher --max-budget, or import with --partial and say so in the report.`) };
   }
   const dest = path.join(root, 'security', 'reports', 'strix.sarif');
   fs.mkdirSync(path.dirname(dest), { recursive: true });

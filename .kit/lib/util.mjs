@@ -6,6 +6,25 @@ import { fileURLToPath } from 'node:url';
 export const KIT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(KIT_DIR, '..');
 
+// Langue des messages : --lang de la commande, sinon celle du projet (kit.config.json), sinon le français.
+let forcedLang = null;
+export function setMessageLang(lang) { forcedLang = lang === 'en' || lang === 'fr' ? lang : null; }
+export function messageLang(root = ROOT) {
+  if (forcedLang) return forcedLang;
+  try { return JSON.parse(fs.readFileSync(path.join(root, 'kit.config.json'), 'utf8').replace(/^\uFEFF/, '')).lang === 'en' ? 'en' : 'fr'; } catch { return 'fr'; }
+}
+/** Texte français ou anglais selon la langue des messages. */
+export const t = (fr, en) => (messageLang() === 'en' ? en : fr);
+
+/** Version du kit : package.json dans son dépôt ou son paquet npm, .kit/VERSION dans un projet équipé. */
+export function kitVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    if (pkg.name === 'kit-vibe-agentique') return pkg.version;
+  } catch { /* pas de package.json lisible */ }
+  try { return fs.readFileSync(path.join(KIT_DIR, 'VERSION'), 'utf8').trim(); } catch { return '?'; }
+}
+
 const useColor = (process.stdout.isTTY || Boolean(process.env.FORCE_COLOR)) && !process.env.NO_COLOR;
 const wrap = (code) => (s) => (useColor ? `\x1b[${code}m${s}\x1b[0m` : String(s));
 export const c = {
@@ -33,12 +52,12 @@ export function writeText(p, content) {
 export function readJson(p, fallback = undefined) {
   if (!fs.existsSync(p)) {
     if (fallback !== undefined) return fallback;
-    throw new Error(`Fichier introuvable : ${rel(p)}`);
+    throw new Error(t(`Fichier introuvable : ${rel(p)}`, `File not found: ${rel(p)}`));
   }
   try {
     return JSON.parse(readText(p));
   } catch (e) {
-    throw new Error(`JSON invalide dans ${rel(p)} : ${e.message}`);
+    throw new Error(t(`JSON invalide dans ${rel(p)} : ${e.message}`, `Invalid JSON in ${rel(p)}: ${e.message}`));
   }
 }
 

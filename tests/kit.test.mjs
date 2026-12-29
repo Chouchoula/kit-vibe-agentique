@@ -12,12 +12,9 @@ import { defaultProfile, checkProfile } from '../.kit/lib/security.mjs';
 import { inspect, extractCommand } from '../.kit/hooks/guard.mjs';
 import { diffOutputs, loadAgents } from '../.kit/lib/build.mjs';
 import { validate } from '../.kit/lib/validate.mjs';
-import { scanHardening } from '../.kit/lib/durcissement-scan.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KIT = path.join(ROOT, '.kit', 'kit.mjs');
-test('scanner durcissement : DUR009 Flask et FastAPI, mauvais et bon cas', () => {   const flask = ['from flask import request', "f = request.files['f']"].join(String.fromCharCode(10));   const fastapi = ['from fastapi import FastAPI, UploadFile, File', 'async def up(f: UploadFile = File(...)): pass'].join(String.fromCharCode(10));   const cas = [     [{ 'app.py': flask }, true],     [{ 'app.py': flask, 'config.py': 'MAX_CONTENT_LENGTH = 1048576' }, false],     [{ 'main.py': fastapi }, true],     [{ 'main.py': fastapi, 'nginx.conf': 'client_max_body_size 1m;' }, false],     [{ 'main.py': fastapi, 'run.py': 'limit_upload_size = 1048576' }, false],   ];   for (const [fichiers, attendu] of cas) {     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur009-'));     try {       for (const [nom, contenu] of Object.entries(fichiers)) fs.writeFileSync(path.join(dir, nom), contenu);       assert.equal(scanHardening(dir).some((f) => f.rule === 'DUR009'), attendu, JSON.stringify(fichiers));     } finally { fs.rmSync(dir, { recursive: true, force: true }); }   } });
-
 const future = '2999-01-01';
 const past = '2000-01-01';
 
@@ -351,7 +348,7 @@ test('init --lang en : agents, commandes, skills et AGENTS.md en anglais ; mise 
   assert.match(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), /Common rules for the agents/);
   const v = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'validate'], { cwd: dir, encoding: 'utf8' });
   assert.equal(v.status, 0, v.stdout + v.stderr);
-  assert.match(v.stdout, /0 avertissement/);
+  assert.match(v.stdout, /0 warning/);
   const u = spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', dir, '--update'], { encoding: 'utf8' });
   assert.equal(u.status, 0, u.stderr);
   assert.match(fs.readFileSync(path.join(dir, '.agents/skills/revue-code/SKILL.md'), 'utf8'), /Review a change/);
@@ -712,6 +709,79 @@ el.innerHTML = '';
   assert.deepEqual(scanHardening(good), []);
   assert.deepEqual(scanHardening(ROOT), [], 'aucun faux positif sur le kit lui-même (historique compris)');
   assert.deepEqual(scanHardening(path.join(ROOT, 'examples/mini-boutique')), [], 'la mini boutique corrigée passe');
+});
+
+test('scanner durcissement : DUR009 sur Flask et FastAPI, limites reconnues ou non', async () => {
+  const { scanHardening } = await import('../.kit/lib/durcissement-scan.mjs');
+  const flask = "from flask import request\nf = request.files['f']\n";
+  const fastapi = 'from fastapi import FastAPI, UploadFile, File\napp = FastAPI()\nasync def up(f: UploadFile = File(...)): pass\n';
+  const cas = [
+    ['Flask sans limite', { 'app.py': flask }, true],
+    ['Flask avec MAX_CONTENT_LENGTH', { 'app.py': flask, 'config.py': 'MAX_CONTENT_LENGTH = 1048576\n' }, false],
+    ['Flask, app.config[…]', { 'app.py': `${flask}app.config['MAX_CONTENT_LENGTH'] = 1048576\n` }, false],
+    ['Flask, limite à None', { 'app.py': flask, 'config.py': 'MAX_CONTENT_LENGTH = None\n' }, true],
+    ['Flask, limite en commentaire', { 'app.py': `${flask}# MAX_CONTENT_LENGTH = 1048576\n` }, true],
+    ['FastAPI sans limite', { 'main.py': fastapi }, true],
+    ['FastAPI(max_body_size=…)', { 'main.py': fastapi.replace('FastAPI()', 'FastAPI(max_body_size=10_000_000)') }, false],
+    ['nginx client_max_body_size', { 'main.py': fastapi, 'nginx.conf': 'client_max_body_size 1m;\n' }, false],
+    ['nginx sans limite (0)', { 'main.py': fastapi, 'nginx.conf': 'client_max_body_size 0;\n' }, true],
+    ['réglage inventé', { 'main.py': fastapi, 'run.py': 'limit_upload_size = 1048576\n' }, true],
+    ['import seul', { 'main.py': 'from fastapi import (\n    FastAPI,\n    UploadFile,\n)\n' }, false],
+  ];
+  // Le projet est placé sous un dossier « tests » : seul le chemin relatif au projet doit compter.
+  const base = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kit-dur009-')), 'tests');
+  for (const [i, [nom, fichiers, attendu]] of cas.entries()) {
+    const dir = path.join(base, String(i));
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [f, contenu] of Object.entries(fichiers)) fs.writeFileSync(path.join(dir, f), contenu);
+    const trouves = scanHardening(dir).filter((f) => f.rule === 'DUR009');
+    assert.equal(trouves.length > 0, attendu, nom);
+    if (nom === 'FastAPI sans limite') assert.deepEqual(trouves.map((f) => f.line), [3], 'la ligne d\'import ne compte pas');
+  }
+});
+
+test('version anglaise : aucun message français dans les commandes, les constats et les guides installés', async () => {
+  const FR = /[éèêàçùœ«»]/i;
+  for (const f of ['paiements', 'emails', 'durcissement']) {
+    const { RULES } = await import(`../.kit/lib/${f}-scan.mjs`);
+    for (const r of RULES) assert.ok(r.en && !FR.test(r.en), `${r.id} : texte anglais manquant ou en français`);
+  }
+  for (const r of (await import('../.kit/lib/ux-scan.mjs')).RULES) assert.ok(r.titreEn && r.aideEn && !FR.test(r.titreEn + r.aideEn), r.id);
+
+  const dir = projetVulnerable();
+  assert.equal(spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', dir, '--lang', 'en'], { encoding: 'utf8' }).status, 0);
+  fs.appendFileSync(path.join(dir, 'src/View.jsx'), `const k = 'sk_${'live'}_A1b2C3d4E5f6G7h8I9j0K1l2'; export const I = () => <form><img src="a.png" /><input name="q" /></form>;\n`);
+  const kit = (...a) => { const r = spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), ...a], { cwd: dir, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+  for (const a of [['help'], ['status'], ['doctor'], ['security'], ['security', 'L3'], ['security', 'L9'], ['scan', '--no-docker', '--only', 'payments,emails,hardening'], ['gate'], ['ux'],
+    ['validate'], ['build'], ['new', 'skill', 'Bad'], ['new', 'x', 'y'], ['strix', '--', '-t', 'https://example.com'], ['strix-import'], ['nope']]) {
+    const r = kit(...a);
+    assert.ok(r.out.trim(), a.join(' '));
+    assert.doesNotMatch(r.out, FR, `kit ${a.join(' ')}`);
+  }
+  assert.equal(kit('gate').code, 1, 'la clé secrète bloque');
+  assert.match(kit('gate').out, /Payment provider secret key in client code/);
+  for (const f of ['security/reports/kit-durcissement.sarif', 'security/reports/kit-paiements.sarif', 'ux/rapport-ux.md', 'security/security-profile.json', 'security/SECURITY-LEVELS.md', 'security/TOOLS.md',
+    'security/findings.example.json', '.github/workflows/kit-security-gate.yml', 'docs/SECURITY-CHECKLIST.md', 'AGENTS.md']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), FR, f);
+  }
+  const hook = (command, ...args) => spawnSync(process.execPath, [path.join(dir, '.kit/hooks/guard.mjs'), ...args], { cwd: dir, env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, input: JSON.stringify({ tool_input: { command } }), encoding: 'utf8' });
+  for (const [c, ...a] of [['git push origin main'], ['cat .env'], ['npm install x', '--read-only'], ['strix -n -t https://example.com --max-budget 5']]) {
+    const r = hook(c, ...a);
+    assert.equal(r.status, 2, c);
+    assert.doesNotMatch(r.stderr, FR, c);
+  }
+});
+
+test('projet équipé : version du kit et non celle du projet, liste des 26 points installée', () => {
+  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  for (const [lang, guide] of [['fr', 'CHECKLIST-SECURITE.md'], ['en', 'SECURITY-CHECKLIST.md']]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-ver-'));
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'app', version: '0.0.7' }));
+    assert.equal(spawnSync(process.execPath, [path.join(ROOT, '.kit/kit.mjs'), 'init', dir, '--lang', lang], { encoding: 'utf8' }).status, 0);
+    assert.equal(spawnSync(process.execPath, [path.join(dir, '.kit/kit.mjs'), 'version'], { cwd: dir, encoding: 'utf8' }).stdout.trim(), version);
+    const cmd = fs.readFileSync(path.join(dir, '.claude/commands', lang === 'fr' ? 'securiser.md' : 'harden.md'), 'utf8');
+    assert.ok(cmd.includes(`docs/${guide}`) && fs.existsSync(path.join(dir, 'docs', guide)), guide);
+  }
 });
 
 test('porte : un fichier .env suivi par Git bloque la livraison (DUR017)', () => {

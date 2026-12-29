@@ -15,7 +15,7 @@ Publier, pousser (`git push`), fusionner, déployer, appliquer une migration sur
 ## Secrets
 - Ne jamais lire, afficher, copier ou demander de coller un secret dans la conversation.
 - Les fichiers `.env`, clés et identifiants sont interdits en lecture (`.claude/settings.json`).
-- Pour connecter un service, utiliser un flux qui stocke le secret dans le coffre du système (par exemple la compétence facultative Connect Tool, voir `docs/CONNECT-TOOL.md`), puis prouver la connexion par un appel authentifié réel non destructif.
+- Pour connecter un service, utiliser un flux qui stocke le secret dans le coffre du système (par exemple la compétence facultative Connect Tool, voir https://github.com/Chouchoula/kit-vibe-agentique/blob/main/docs/CONNECT-TOOL.md), puis prouver la connexion par un appel authentifié réel non destructif.
 - Ne jamais annoncer une connexion comme fonctionnelle sans cette preuve.
 
 ## Sécurité

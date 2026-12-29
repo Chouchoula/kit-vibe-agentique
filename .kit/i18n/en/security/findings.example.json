@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "project": "my-project",
+  "updated_at": "2026-12-18",
+  "findings": [
+    {
+      "id": "SEC-001",
+      "title": "Access to other customers' orders (IDOR)",
+      "severity": "high",
+      "status": "confirmed",
+      "category": "authz",
+      "location": "src/orders/orders.controller.ts:42",
+      "evidence": "findOne(id) with no filter on the signed-in user",
+      "impact": "Orders and addresses of every customer can be read",
+      "asvs": [
+        "V8.2.2"
+      ],
+      "cwe": "CWE-639",
+      "recommendation": "Filter by userId and centralise the access policy",
+      "retest": "Integration test: user B gets 404 on A's order"
+    },
+    {
+      "id": "SEC-002",
+      "title": "No rate limiting on login",
+      "severity": "medium",
+      "status": "accepted",
+      "category": "authn",
+      "location": "src/auth/auth.controller.ts:18",
+      "recommendation": "Limiter: 5 attempts per minute per account and per IP address",
+      "exception": {
+        "approved_by": "Product owner",
+        "justification": "The host's application firewall is active until the fix ships",
+        "compensating_controls": "WAF rule: 10 requests per minute on /auth/login",
+        "expires": "2027-02-15"
+      }
+    },
+    {
+      "id": "sarif:gitleaks:generic-api-key:test/fixtures/fake.env:3",
+      "title": "Dummy test key detected by gitleaks",
+      "severity": "info",
+      "status": "false_positive",
+      "category": "secret",
+      "location": "test/fixtures/fake.env:3",
+      "recommendation": "Dummy value checked by hand on 2026-12-18",
+      "controle": "test/fixtures/fake.env:3 — dummy value \"EXAMPLE_KEY_0000\", file loaded only by the test suite, absent from the build",
+      "contre_preuve": "Searched for the same value in src/, .github/ and the deployment configuration: no occurrence.",
+      "confiance": "high"
+    }
+  ]
+}

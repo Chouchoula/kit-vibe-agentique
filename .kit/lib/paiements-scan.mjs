@@ -4,6 +4,7 @@
 // classée comme secret et donc bloquante.
 import fs from 'node:fs';
 import path from 'node:path';
+import { t } from './util.mjs';
 
 const EXT = /\.(m?[jt]sx?|cjs|vue|svelte|astro|py|php|rb|go|java|kt|kts|swift|dart|cs)$|(^|[\\/])\.env(\.[\w-]+)?$/i;
 const SKIP = /(^|[\\/])(node_modules|\.git|dist|build|out|\.next|\.nuxt|\.expo|vendor|coverage|\.kit|\.agents|\.claude|\.codex|\.github|security|docs|strix_runs|Pods|\.dart_tool)([\\/]|$)/;
@@ -26,15 +27,20 @@ const CLIENT_AMOUNT = /\b(req(uest)?\.(body|query|params)|body|params|input|data
 
 export const RULES = [
   { id: 'PAY001', name: 'cle-secrete-cote-client', severity: '9.5', level: 'error', category: 'secret',
-    text: 'Clé secrète d\'agrégateur de paiement dans du code client (application mobile, navigateur) : elle est publique. La révoquer, la garder côté serveur.' },
+    text: 'Clé secrète d\'agrégateur de paiement dans du code client (application mobile, navigateur) : elle est publique. La révoquer, la garder côté serveur.',
+    en: "Payment provider secret key in client code (mobile app, browser): it is public. Revoke it and keep it on the server." },
   { id: 'PAY002', name: 'secret-dans-variable-publique', severity: '8.0', level: 'error', category: 'secret',
-    text: 'Variable d\'environnement publique (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) nommée comme un secret : sa valeur sera intégrée au code envoyé au client.' },
+    text: 'Variable d\'environnement publique (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) nommée comme un secret : sa valeur sera intégrée au code envoyé au client.',
+    en: "Public environment variable (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) named like a secret: its value will be bundled into the code sent to the client." },
   { id: 'PAY003', name: 'notification-sans-verification', severity: '7.5', level: 'error',
-    text: 'Point de notification (webhook) de paiement sans vérification visible de la signature ni nouvelle lecture du statut chez l\'agrégateur : un attaquant peut simuler un paiement réussi.' },
+    text: 'Point de notification (webhook) de paiement sans vérification visible de la signature ni nouvelle lecture du statut chez l\'agrégateur : un attaquant peut simuler un paiement réussi.',
+    en: "Payment notification endpoint (webhook) with no visible signature check and no second read of the status at the provider: an attacker can fake a successful payment." },
   { id: 'PAY004', name: 'montant-fourni-par-le-client', severity: '7.0', level: 'error',
-    text: 'Le montant du paiement semble venir de la requête du client : le recalculer côté serveur à partir du panier ou de l\'offre.' },
+    text: 'Le montant du paiement semble venir de la requête du client : le recalculer côté serveur à partir du panier ou de l\'offre.',
+    en: "The payment amount seems to come from the client request: recompute it on the server from the cart or the offer." },
   { id: 'PAY005', name: 'notification-sans-idempotence', severity: '5.0', level: 'warning',
-    text: 'Notification de paiement traitée sans garde visible contre le double traitement (même événement reçu deux fois) : risque de double crédit ou double livraison.' },
+    text: 'Notification de paiement traitée sans garde visible contre le double traitement (même événement reçu deux fois) : risque de double crédit ou double livraison.',
+    en: "Payment notification handled with no visible guard against double processing (same event received twice): risk of double credit or double delivery." },
 ];
 
 function walk(dir, root, out = []) {
@@ -103,12 +109,12 @@ export function writePaymentsSarif(root, outFile) {
     version: '2.1.0',
     runs: [{
       tool: { driver: { name: 'kit-paiements', informationUri: 'https://github.com/Chouchoula/kit-vibe-agentique',
-        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: r.text },
+        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: t(r.text, r.en) },
           defaultConfiguration: { level: r.level },
           properties: { 'security-severity': r.severity, ...(r.category ? { category: r.category } : {}), tags: ['security', 'payments'] } })) } },
       results: findings.map((f) => {
         const r = RULES.find((x) => x.id === f.rule);
-        return { ruleId: f.rule, level: r.level, message: { text: r.text },
+        return { ruleId: f.rule, level: r.level, message: { text: t(r.text, r.en) },
           ...(r.category ? { properties: { category: r.category } } : {}),
           locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: f.line } } }] };
       }),

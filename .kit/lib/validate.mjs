@@ -1,7 +1,7 @@
 // Validation du kit : skills, sources d'agents, commandes, synchronisation, profil sécurité.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, readText, readJson, rel, walk } from './util.mjs';
+import { ROOT, readText, readJson, rel, walk, t } from './util.mjs';
 import { fichiersIncomplets } from './scaffold.mjs';
 import { loadAgents, loadCommands, loadSkills, loadVendored, diffOutputs, CATEGORIES, ACCESS, NAME_RE, isKitRepo, getLang, I18N_DIR, PATHS } from './build.mjs';
 import { parseFrontmatter } from './frontmatter.mjs';
@@ -25,32 +25,32 @@ export function validate({ checkSync = true } = {}) {
   const vendored = new Set(loadVendored().map((v) => v.name));
   for (const v of vendored) {
     const dir = path.join(ROOT, '.agents', 'skills', v);
-    if (!fs.existsSync(dir)) E(`.kit/vendor.json : skill tierce « ${v} » introuvable`);
-    else if (!['LICENSE', 'LICENSE.txt', 'LICENSE.md'].some((f) => fs.existsSync(path.join(dir, f)))) E(`.agents/skills/${v} : fichier de licence manquant (skill tierce)`);
+    if (!fs.existsSync(dir)) E(t(`.kit/vendor.json : skill tierce « ${v} » introuvable`, `.kit/vendor.json: third-party skill "${v}" not found`));
+    else if (!['LICENSE', 'LICENSE.txt', 'LICENSE.md'].some((f) => fs.existsSync(path.join(dir, f)))) E(t(`.agents/skills/${v} : fichier de licence manquant (skill tierce)`, `.agents/skills/${v}: licence file missing (third-party skill)`));
   }
-  if (skills.length === 0) E('aucune skill trouvée dans .agents/skills');
+  if (skills.length === 0) E(t('aucune skill trouvée dans .agents/skills', 'no skill found in .agents/skills'));
   for (const s of skills) {
     const where = `.agents/skills/${s.dir}/SKILL.md`;
-    if (s.missing) { E(`${where} manquant`); continue; }
-    if (!s.raw.startsWith('---\n')) { E(`${where} : l'en-tête YAML doit commencer à la ligne 1`); continue; }
-    if (!s.data) { E(`${where} : en-tête YAML illisible`); continue; }
-    if (s.data.name !== s.dir) E(`${where} : name (« ${s.data.name} ») doit être identique au dossier`);
-    if (!NAME_RE.test(s.dir) || s.dir.length > 64) E(`${where} : nom invalide (minuscules, chiffres, tirets, 64 car. max)`);
+    if (s.missing) { E(t(`${where} manquant`, `${where} missing`)); continue; }
+    if (!s.raw.startsWith('---\n')) { E(t(`${where} : l'en-tête YAML doit commencer à la ligne 1`, `${where}: the YAML header must start on line 1`)); continue; }
+    if (!s.data) { E(t(`${where} : en-tête YAML illisible`, `${where}: unreadable YAML header`)); continue; }
+    if (s.data.name !== s.dir) E(t(`${where} : name (« ${s.data.name} ») doit être identique au dossier`, `${where}: name ("${s.data.name}") must match the folder`));
+    if (!NAME_RE.test(s.dir) || s.dir.length > 64) E(t(`${where} : nom invalide (minuscules, chiffres, tirets, 64 car. max)`, `${where}: invalid name (lowercase, digits, hyphens, 64 characters max)`));
     const d = String(s.data.description || '');
-    if (d.length < 40) E(`${where} : description trop courte (${d.length} car., minimum 40)`);
-    if (d.length > 1024) E(`${where} : description trop longue (${d.length} car., maximum 1024)`);
-    if (s.lines < 25 && !vendored.has(s.dir)) W(`${where} : contenu court (${s.lines} lignes)`);
-    if (s.lines > 500) W(`${where} : plus de 500 lignes, découper en fichiers de référence`);
+    if (d.length < 40) E(t(`${where} : description trop courte (${d.length} car., minimum 40)`, `${where}: description too short (${d.length} characters, minimum 40)`));
+    if (d.length > 1024) E(t(`${where} : description trop longue (${d.length} car., maximum 1024)`, `${where}: description too long (${d.length} characters, maximum 1024)`));
+    if (s.lines < 25 && !vendored.has(s.dir)) W(t(`${where} : contenu court (${s.lines} lignes)`, `${where}: short content (${s.lines} lines)`));
+    if (s.lines > 500) W(t(`${where} : plus de 500 lignes, découper en fichiers de référence`, `${where}: more than 500 lines, split into reference files`));
     skillNames.add(s.dir);
   }
 
   // Qualité des descriptions de skills : « quand l'utiliser » et pas de quasi-doublons
-  const words = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const words = (txt) => new Set(String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .split(/[^a-z0-9]+/).filter((w) => w.length > 3));
   const own = skills.filter((s) => s.data && !vendored.has(s.dir));
   for (const s of own) {
     if (!/(à utiliser|a utiliser|use when|use to|to use|use for|use before|use after|use during|use only|use at|use it)/i.test(String(s.data.description))) {
-      W(`.agents/skills/${s.dir}/SKILL.md : la description ne dit pas quand l'utiliser (« À utiliser quand … »)`);
+      W(t(`.agents/skills/${s.dir}/SKILL.md : la description ne dit pas quand l'utiliser (« À utiliser quand … »)`, `.agents/skills/${s.dir}/SKILL.md: the description does not say when to use it ("Use when…")`));
     }
   }
   for (let i = 0; i < own.length; i++) {
@@ -58,14 +58,14 @@ export function validate({ checkSync = true } = {}) {
       const a = words(own[i].data.description), b = words(own[j].data.description);
       const inter = [...a].filter((w) => b.has(w)).length;
       const jac = inter / (a.size + b.size - inter || 1);
-      if (jac > 0.45) W(`descriptions très proches (${Math.round(jac * 100)} %) : ${own[i].dir} et ${own[j].dir} — risque de confusion au déclenchement`);
+      if (jac > 0.45) W(t(`descriptions très proches (${Math.round(jac * 100)} %) : ${own[i].dir} et ${own[j].dir} — risque de confusion au déclenchement`, `very similar descriptions (${Math.round(jac * 100)}%): ${own[i].dir} and ${own[j].dir} — risk of triggering the wrong one`));
     }
   }
   // Scripts des skills : exécutables (hors Windows)
   if (process.platform !== 'win32') {
     for (const s of skills) {
       for (const f of walk(path.join(ROOT, '.agents', 'skills', s.dir, 'scripts'))) {
-        if (/\.(mjs|js|sh|py)$/.test(f) && !(fs.statSync(f).mode & 0o111) && !vendored.has(s.dir)) W(`${rel(f)} : script non exécutable (chmod +x)`);
+        if (/\.(mjs|js|sh|py)$/.test(f) && !(fs.statSync(f).mode & 0o111) && !vendored.has(s.dir)) W(t(`${rel(f)} : script non exécutable (chmod +x)`, `${rel(f)}: script not executable (chmod +x)`));
       }
     }
   }
@@ -75,8 +75,8 @@ export function validate({ checkSync = true } = {}) {
     try {
       const cas = readJson(evalPath).cas || [];
       for (const c of cas) {
-        if (!c.demande || !c.skill) E('.kit/evals/declenchement.json : chaque cas doit avoir « demande » et « skill »');
-        else if (!skillNames.has(c.skill)) E(`.kit/evals/declenchement.json : skill inconnue « ${c.skill} »`);
+        if (!c.demande || !c.skill) E(t('.kit/evals/declenchement.json : chaque cas doit avoir « demande » et « skill »', '.kit/evals/declenchement.json: every case needs "demande" and "skill"'));
+        else if (!skillNames.has(c.skill)) E(t(`.kit/evals/declenchement.json : skill inconnue « ${c.skill} »`, `.kit/evals/declenchement.json: unknown skill "${c.skill}"`));
       }
     } catch (e) { E(e.message); }
   }
@@ -88,27 +88,27 @@ export function validate({ checkSync = true } = {}) {
   const SECTIONS = lang === 'fr' ? ['## Mission', '## Livrable'] : ['## Mission', '## Deliverable'];
   const agents = loadAgents();
   const seen = new Set();
-  if (agents.length === 0) E(`aucun agent trouvé dans ${agentsDir}`);
+  if (agents.length === 0) E(t(`aucun agent trouvé dans ${agentsDir}`, `no agent found in ${agentsDir}`));
   for (const a of agents) {
     const where = `${agentsDir}/${a.file}`;
-    if (!a.name) { E(`${where} : name manquant`); continue; }
-    if (`${a.name}.md` !== a.file) E(`${where} : le fichier doit s'appeler ${a.name}.md`);
-    if (!NAME_RE.test(a.name)) E(`${where} : nom invalide`);
-    if (seen.has(a.name)) E(`${where} : nom en double`);
+    if (!a.name) { E(t(`${where} : name manquant`, `${where}: name missing`)); continue; }
+    if (`${a.name}.md` !== a.file) E(t(`${where} : le fichier doit s'appeler ${a.name}.md`, `${where}: the file must be called ${a.name}.md`));
+    if (!NAME_RE.test(a.name)) E(t(`${where} : nom invalide`, `${where}: invalid name`));
+    if (seen.has(a.name)) E(t(`${where} : nom en double`, `${where}: duplicate name`));
     seen.add(a.name);
-    if (!a.description || a.description.length < 30) E(`${where} : description manquante ou trop courte`);
-    if (!CATEGORIES.includes(a.category)) E(`${where} : category doit valoir ${CATEGORIES.join(', ')}`);
-    if (!ACCESS.includes(a.access)) E(`${where} : access doit valoir ${ACCESS.join(', ')}`);
-    for (const sk of a.skills) if (!skillNames.has(sk)) E(`${where} : skill inconnue « ${sk} »`);
-    if (a.body.split('\n').length < 15) W(`${where} : instructions courtes`);
+    if (!a.description || a.description.length < 30) E(t(`${where} : description manquante ou trop courte`, `${where}: description missing or too short`));
+    if (!CATEGORIES.includes(a.category)) E(t(`${where} : category doit valoir ${CATEGORIES.join(', ')}`, `${where}: category must be one of ${CATEGORIES.join(', ')}`));
+    if (!ACCESS.includes(a.access)) E(t(`${where} : access doit valoir ${ACCESS.join(', ')}`, `${where}: access must be one of ${ACCESS.join(', ')}`));
+    for (const sk of a.skills) if (!skillNames.has(sk)) E(t(`${where} : skill inconnue « ${sk} »`, `${where}: unknown skill "${sk}"`));
+    if (a.body.split('\n').length < 15) W(t(`${where} : instructions courtes`, `${where}: short instructions`));
     for (const section of SECTIONS) {
-      if (!a.body.includes(section)) E(`${where} : section « ${section} » manquante`);
+      if (!a.body.includes(section)) E(t(`${where} : section « ${section} » manquante`, `${where}: section "${section}" missing`));
     }
   }
   const bodies = new Map();
   for (const a of agents) {
     const key = a.body.trim();
-    if (bodies.has(key)) E(`${agentsDir}/${a.file} : instructions identiques à ${bodies.get(key)}`);
+    if (bodies.has(key)) E(t(`${agentsDir}/${a.file} : instructions identiques à ${bodies.get(key)}`, `${agentsDir}/${a.file}: same instructions as ${bodies.get(key)}`));
     bodies.set(key, a.file);
   }
 
@@ -117,13 +117,13 @@ export function validate({ checkSync = true } = {}) {
   for (const cm of cmds) {
     const where = `${commandsDir}/${cm.file}`;
     // En français, le nom de la commande est celui du fichier ; en anglais, le fichier garde le nom français (appariement).
-    if (!cm.name || (lang === 'fr' && `${cm.name}.md` !== cm.file) || !NAME_RE.test(cm.name)) E(`${where} : name invalide ou différent du nom du fichier`);
-    if (!cm.description) E(`${where} : description manquante`);
-    if (cm.agent && cm.agent !== 'agent' && !seen.has(cm.agent)) E(`${where} : agent inconnu « ${cm.agent} »`);
+    if (!cm.name || (lang === 'fr' && `${cm.name}.md` !== cm.file) || !NAME_RE.test(cm.name)) E(t(`${where} : name invalide ou différent du nom du fichier`, `${where}: name invalid or different from the file name`));
+    if (!cm.description) E(t(`${where} : description manquante`, `${where}: description missing`));
+    if (cm.agent && cm.agent !== 'agent' && !seen.has(cm.agent)) E(t(`${where} : agent inconnu « ${cm.agent} »`, `${where}: unknown agent "${cm.agent}"`));
   }
 
   // Squelettes créés par « kit new » et pas encore remplis
-  for (const f of fichiersIncomplets(vendored)) E(`${f} : il reste des parties « À COMPLÉTER » / « TO COMPLETE » à écrire`);
+  for (const f of fichiersIncomplets(vendored)) E(t(`${f} : il reste des parties « À COMPLÉTER » / « TO COMPLETE » à écrire`, `${f}: parts marked "TO COMPLETE" still have to be written`));
 
   // Traductions : chaque agent, commande et skill du kit existe en anglais, avec les mêmes réglages.
   if (isKitRepo()) checkTranslations({ E, W, vendored });
@@ -131,7 +131,7 @@ export function validate({ checkSync = true } = {}) {
   // Synchronisation source -> fichiers générés
   if (checkSync) {
     const diff = diffOutputs();
-    if (diff.length) E(`fichiers générés désynchronisés (lancer « node .kit/kit.mjs build ») :\n    - ${diff.slice(0, 15).join('\n    - ')}${diff.length > 15 ? `\n    … et ${diff.length - 15} autres` : ''}`);
+    if (diff.length) E(t(`fichiers générés désynchronisés (lancer « node .kit/kit.mjs build ») :\n    - ${diff.slice(0, 15).join('\n    - ')}${diff.length > 15 ? `\n    … et ${diff.length - 15} autres` : ''}`, `generated files out of date (run "node .kit/kit.mjs build"):\n    - ${diff.slice(0, 15).join('\n    - ')}${diff.length > 15 ? `\n    … and ${diff.length - 15} more` : ''}`));
   }
 
   // Profil sécurité et constats
@@ -143,13 +143,13 @@ export function validate({ checkSync = true } = {}) {
       const data = readJson(FINDINGS_PATH());
       const ids = new Set();
       for (const f of data.findings || []) {
-        if (!f.id) E('security/findings.json : constat sans id');
-        if (ids.has(f.id)) E(`security/findings.json : id en double ${f.id}`);
+        if (!f.id) E(t('security/findings.json : constat sans id', 'security/findings.json: finding without an id'));
+        if (ids.has(f.id)) E(t(`security/findings.json : id en double ${f.id}`, `security/findings.json: duplicate id ${f.id}`));
         ids.add(f.id);
-        if (!SEVERITIES.includes(f.severity)) E(`security/findings.json : ${f.id} sévérité invalide`);
-        if (!STATUSES.includes(f.status)) E(`security/findings.json : ${f.id} statut invalide`);
+        if (!SEVERITIES.includes(f.severity)) E(t(`security/findings.json : ${f.id} sévérité invalide`, `security/findings.json: ${f.id} invalid severity`));
+        if (!STATUSES.includes(f.status)) E(t(`security/findings.json : ${f.id} statut invalide`, `security/findings.json: ${f.id} invalid status`));
         if (f.status === 'false_positive' && !f.controle) {
-          W(`security/findings.json : ${f.id} classé false_positive sans champ « controle » (fichier:ligne du contrôle qui l'écarte) ; sinon le laisser en potential`);
+          W(t(`security/findings.json : ${f.id} classé false_positive sans champ « controle » (fichier:ligne du contrôle qui l'écarte) ; sinon le laisser en potential`, `security/findings.json: ${f.id} marked false_positive without a "controle" field (file:line of the check that rules it out); otherwise leave it as potential`));
         }
       }
     } catch (e) { E(e.message); }
@@ -158,12 +158,12 @@ export function validate({ checkSync = true } = {}) {
   // Fichiers obligatoires et absence de secrets évidents
   const required = ['AGENTS.md', '.claude/settings.json', '.kit/hooks/guard.mjs', ...(isKitRepo() ? ['README.md', 'LICENSE'] : [])];
   for (const f of required) {
-    if (!fs.existsSync(path.join(ROOT, f))) E(`fichier obligatoire manquant : ${f}`);
+    if (!fs.existsSync(path.join(ROOT, f))) E(t(`fichier obligatoire manquant : ${f}`, `required file missing: ${f}`));
   }
   const scanned = walk(ROOT).filter((p) => !/[\\/](node_modules|\.git|kit-v3-original)[\\/]/.test(p) && /\.(md|toml|json|mjs|ps1|sh|ya?ml|txt)$/.test(p));
   for (const p of scanned) {
-    const t = readText(p);
-    for (const re of SECRET_PATTERNS) if (re.test(t)) E(`${rel(p)} : motif ressemblant à un secret détecté`);
+    const txt = readText(p);
+    for (const re of SECRET_PATTERNS) if (re.test(txt)) E(t(`${rel(p)} : motif ressemblant à un secret détecté`, `${rel(p)}: pattern that looks like a secret found`));
   }
 
   return { errors, warnings, stats: { skills: skills.length, agents: agents.length, commands: cmds.length } };
@@ -241,5 +241,5 @@ function checkTranslations({ E, W, vendored }) {
     const b = readJson(path.join(en, 'evals', 'declenchement.json')).cas || [];
     if (a.length !== b.length || a.some((c, i) => c.skill !== b[i]?.skill)) E('.kit/i18n/en/evals/declenchement.json : cas différents de la version française (même nombre et mêmes skills attendus)');
   } catch { E('.kit/i18n/en/evals/declenchement.json : fichier absent ou invalide'); }
-  for (const f of ['AGENTS.md', 'CLAUDE.md']) if (!fs.existsSync(path.join(en, f))) E(`traduction manquante : .kit/i18n/en/${f}`);
+  for (const f of ['AGENTS.md', 'CLAUDE.md', 'security/SECURITY-LEVELS.md', 'security/TOOLS.md', 'security/findings.example.json', 'workflows/kit-security-gate.yml']) if (!fs.existsSync(path.join(en, f))) E(`traduction manquante : .kit/i18n/en/${f}`);
 }

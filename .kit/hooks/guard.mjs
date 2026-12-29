@@ -9,6 +9,11 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 
+// Langue des motifs de refus : réglée par main() (projet) ou par « kit strix » ; français par défaut.
+let EN = false;
+export function setGuardLang(lang) { EN = lang === 'en'; }
+const tx = (fr, en) => (EN ? en : fr);
+
 export const ALWAYS_BLOCK = [
   [/\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(\/|~|\$HOME|\*|\.)(\s|$)/, 'suppression récursive de la racine, du dossier personnel ou du projet', 'recursive deletion of the root, home or project folder'],
   [/\bgit\s+push\b[^|;&]*\s(--force|-f)(\s|$)/, 'git push --force (réécriture de l\'historique distant)', 'git push --force (rewrites remote history)'],
@@ -25,20 +30,20 @@ export const ALWAYS_BLOCK = [
 export const RELEASE = /\bgit\s+push\b|\bgh\s+(pr\s+merge|release\s+create)\b|\bnpm\s+publish\b|\bpnpm\s+publish\b|\byarn\s+(npm\s+)?publish\b|\bvercel\b[^|;&]*--prod|\bnetlify\s+deploy\b[^|;&]*--prod|\bfly\s+deploy\b|\beas\s+(submit|update)\b|\bfirebase\s+deploy\b|\bkubectl\s+apply\b|\bterraform\s+apply\b/;
 
 export const WRITE_PATTERNS = [
-  [/(^|[^0-9&>])>{1,2}(?!\s*\/dev\/null)(?!&)/, 'redirection vers un fichier'],
-  [/\b(rm|rmdir|mv|cp|mkdir|touch|chmod|chown|ln|truncate|shred|unlink)\b/, 'modification du système de fichiers'],
-  [/\b(sed|perl)\s+[^|;&]*-i\b/, 'édition de fichier en place'],
-  [/\btee\b/, 'écriture via tee'],
-  [/\bgit\s+(add|commit|push|pull|merge|rebase|reset|checkout|switch|restore|stash|cherry-pick|revert|tag|apply|am|clean|rm|mv|branch\s+-[dD]|init|clone|fetch)\b/, 'modification de l\'état Git'],
-  [/\b(npm|pnpm|yarn|bun)\s+(i|install|add|remove|rm|uninstall|update|upgrade|ci|publish|link|audit\s+fix|dedupe)\b/, 'modification des dépendances JavaScript'],
-  [/\bnpx\s+(-y\s+)?(prisma\s+(migrate|db\s+push)|drizzle-kit\s+push)\b/, 'migration de base de données'],
-  [/\b(pip|pip3|uv|poetry|pipenv)\s+(install|add|remove|uninstall|sync|lock)\b/, 'modification des dépendances Python'],
-  [/\b(composer|bundle|gem|cargo|go)\s+(install|require|update|add|get|remove|mod\s+tidy)\b/, 'modification des dépendances'],
-  [/\b(docker|podman)\s+(run|rm|rmi|build|push|compose\s+(up|down))\b/, 'action conteneur'],
-  [/\b(kubectl|helm|terraform|pulumi)\s+(apply|delete|install|upgrade|destroy|up)\b/, 'action d\'infrastructure'],
-  [/\b(psql|mysql|sqlite3|mongosh)\b[^|]*\b(insert|update|delete|drop|alter|truncate|create)\b/i, 'écriture en base de données'],
-  [/\bcurl\b[^|]*(-X\s*(POST|PUT|PATCH|DELETE)|--data|-d\s|-F\s|--upload-file)/i, 'requête HTTP modifiante'],
-  [/\b(semgrep|gitleaks|trivy|osv-scanner)\b[^|;&]*(--autofix|--fix)\b/, 'correction automatique par un scanner'],
+  [/(^|[^0-9&>])>{1,2}(?!\s*\/dev\/null)(?!&)/, 'redirection vers un fichier', 'redirect to a file'],
+  [/\b(rm|rmdir|mv|cp|mkdir|touch|chmod|chown|ln|truncate|shred|unlink)\b/, 'modification du système de fichiers', 'file system change'],
+  [/\b(sed|perl)\s+[^|;&]*-i\b/, 'édition de fichier en place', 'in-place file edit'],
+  [/\btee\b/, 'écriture via tee', 'write through tee'],
+  [/\bgit\s+(add|commit|push|pull|merge|rebase|reset|checkout|switch|restore|stash|cherry-pick|revert|tag|apply|am|clean|rm|mv|branch\s+-[dD]|init|clone|fetch)\b/, 'modification de l\'état Git', 'Git state change'],
+  [/\b(npm|pnpm|yarn|bun)\s+(i|install|add|remove|rm|uninstall|update|upgrade|ci|publish|link|audit\s+fix|dedupe)\b/, 'modification des dépendances JavaScript', 'JavaScript dependency change'],
+  [/\bnpx\s+(-y\s+)?(prisma\s+(migrate|db\s+push)|drizzle-kit\s+push)\b/, 'migration de base de données', 'database migration'],
+  [/\b(pip|pip3|uv|poetry|pipenv)\s+(install|add|remove|uninstall|sync|lock)\b/, 'modification des dépendances Python', 'Python dependency change'],
+  [/\b(composer|bundle|gem|cargo|go)\s+(install|require|update|add|get|remove|mod\s+tidy)\b/, 'modification des dépendances', 'dependency change'],
+  [/\b(docker|podman)\s+(run|rm|rmi|build|push|compose\s+(up|down))\b/, 'action conteneur', 'container action'],
+  [/\b(kubectl|helm|terraform|pulumi)\s+(apply|delete|install|upgrade|destroy|up)\b/, 'action d\'infrastructure', 'infrastructure action'],
+  [/\b(psql|mysql|sqlite3|mongosh)\b[^|]*\b(insert|update|delete|drop|alter|truncate|create)\b/i, 'écriture en base de données', 'database write'],
+  [/\bcurl\b[^|]*(-X\s*(POST|PUT|PATCH|DELETE)|--data|-d\s|-F\s|--upload-file)/i, 'requête HTTP modifiante', 'HTTP request that changes data'],
+  [/\b(semgrep|gitleaks|trivy|osv-scanner)\b[^|;&]*(--autofix|--fix)\b/, 'correction automatique par un scanner', 'automatic fix by a scanner'],
 ];
 
 // ---------------------------------------------------------------------------
@@ -81,12 +86,12 @@ const CODE_HOSTS = /^(www\.)?(github\.com|gitlab\.com|bitbucket\.org)$/i;
 
 export function authorizationProblem(profile, now = Date.now()) {
   const a = profile?.authorization;
-  if (!a || a.active_testing !== true) return 'aucune autorisation de tests actifs (authorization.active_testing vaut false)';
-  if (!Array.isArray(a.scope) || a.scope.length === 0) return 'périmètre (authorization.scope) vide';
-  if (!a.approved_by) return 'approbateur (authorization.approved_by) absent';
-  if (!a.expires || Number.isNaN(Date.parse(a.expires))) return "date d'expiration (authorization.expires) absente";
-  if (Date.parse(a.expires) < now) return `autorisation expirée le ${a.expires}`;
-  if (/prod/i.test(String(a.environment || ''))) return 'environnement de production : tests actifs refusés par le kit (utiliser une préproduction)';
+  if (!a || a.active_testing !== true) return tx('aucune autorisation de tests actifs (authorization.active_testing vaut false)', 'no authorisation for active tests (authorization.active_testing is false)');
+  if (!Array.isArray(a.scope) || a.scope.length === 0) return tx('périmètre (authorization.scope) vide', 'empty scope (authorization.scope)');
+  if (!a.approved_by) return tx('approbateur (authorization.approved_by) absent', 'no approver (authorization.approved_by)');
+  if (!a.expires || Number.isNaN(Date.parse(a.expires))) return tx("date d'expiration (authorization.expires) absente", 'no expiry date (authorization.expires)');
+  if (Date.parse(a.expires) < now) return tx(`autorisation expirée le ${a.expires}`, `authorisation expired on ${a.expires}`);
+  if (/prod/i.test(String(a.environment || ''))) return tx('environnement de production : tests actifs refusés par le kit (utiliser une préproduction)', 'production environment: active tests refused by the kit (use staging)');
   return null;
 }
 
@@ -151,53 +156,53 @@ export function inspectStrix(words, { readOnly = false, profile = null, readFile
   const i = commandIndex(words);
   if (i < 0 || !STRIX_BIN.test(words[i])) return null;
   if (envAssign.some((e) => /^(LLM_API_KEY|STRIX_API_TOKEN|[A-Z_]*(KEY|TOKEN|SECRET|PASSWORD))=/i.test(e))) {
-    return 'clé ou jeton écrit dans la ligne de commande : définis LLM_API_KEY / STRIX_API_TOKEN dans ton environnement ou ton gestionnaire de secrets, jamais dans la commande';
+    return tx('clé ou jeton écrit dans la ligne de commande : définis LLM_API_KEY / STRIX_API_TOKEN dans ton environnement ou ton gestionnaire de secrets, jamais dans la commande', 'key or token written on the command line: set LLM_API_KEY / STRIX_API_TOKEN in your environment or secret manager, never in the command');
   }
   const args = words.slice(i + 1);
   const first = args[0];
   if (!first || ['--version', '-v', 'version', '--help', '-h', 'view'].includes(first)) return null;
-  if (first === '--update') return readOnly ? 'agent en lecture seule : mise à jour de Strix réservée à l\'utilisateur' : null;
+  if (first === '--update') return readOnly ? tx('agent en lecture seule : mise à jour de Strix réservée à l\'utilisateur', 'read-only agent: only the user may update Strix') : null;
 
   if (first === 'cloud') {
     const sub = args[1];
-    if (sub === 'billing') return 'paiement ou abonnement Strix : à faire par l\'utilisateur lui-même (l\'agent ne dépense jamais d\'argent)';
-    if (sub === 'tokens' && args.includes('create')) return 'création de jeton d\'accès : à faire par l\'utilisateur, puis le ranger dans le gestionnaire de secrets';
+    if (sub === 'billing') return tx('paiement ou abonnement Strix : à faire par l\'utilisateur lui-même (l\'agent ne dépense jamais d\'argent)', 'Strix payment or subscription: the user does it themselves (the agent never spends money)');
+    if (sub === 'tokens' && args.includes('create')) return tx('création de jeton d\'accès : à faire par l\'utilisateur, puis le ranger dans le gestionnaire de secrets', 'access token creation: the user does it, then stores it in the secret manager');
     if (sub === 'scans' && args[2] === 'start' && args.includes('--source') && !args.includes('--dry-run')) {
-      return 'envoi du code source vers app.strix.ai : lance d\'abord « --dry-run --show-files », montre la liste et l\'empreinte à l\'utilisateur ; l\'envoi final (--approve-sha256) est fait par l\'utilisateur';
+      return tx('envoi du code source vers app.strix.ai : lance d\'abord « --dry-run --show-files », montre la liste et l\'empreinte à l\'utilisateur ; l\'envoi final (--approve-sha256) est fait par l\'utilisateur', 'sending source code to app.strix.ai: run "--dry-run --show-files" first, show the user the list and the fingerprint; the user does the final upload (--approve-sha256)');
     }
     const launches = (sub === 'scans' && ['start', 'rerun'].includes(args[2])) || (sub === 'pr-reviews' && args[2] === 'start') || (sub === 'vulns' && args[2] === 'retest');
     if (launches) {
       const p = authorizationProblem(profile, now);
-      if (p) return `test d'intrusion cloud refusé : ${p}`;
+      if (p) return tx(`test d'intrusion cloud refusé : ${p}`, `cloud penetration test refused: ${p}`);
     }
     return null;
   }
 
   // Exécution locale (Docker) : attaque réelle des cibles.
   const p = authorizationProblem(profile, now);
-  if (p) return `test d'intrusion Strix refusé : ${p}. Renseigne authorization dans security/security-profile.json (voir security/SECURITY-LEVELS.md)`;
-  if (!args.includes('-n') && !args.includes('--non-interactive')) return 'ajoute -n (mode non interactif) : l\'interface plein écran bloque les agents';
-  if (!optValues(args, ['--max-budget']).length && !args.some((a) => a.startsWith('--max-budget='))) return 'ajoute --max-budget <USD> : un plafond de dépense est obligatoire';
+  if (p) return tx(`test d'intrusion Strix refusé : ${p}. Renseigne authorization dans security/security-profile.json (voir security/SECURITY-LEVELS.md)`, `Strix penetration test refused: ${p}. Fill in authorization in security/security-profile.json (see security/SECURITY-LEVELS.md)`);
+  if (!args.includes('-n') && !args.includes('--non-interactive')) return tx('ajoute -n (mode non interactif) : l\'interface plein écran bloque les agents', 'add -n (non-interactive mode): the full-screen interface blocks agents');
+  if (!optValues(args, ['--max-budget']).length && !args.some((a) => a.startsWith('--max-budget='))) return tx('ajoute --max-budget <USD> : un plafond de dépense est obligatoire', 'add --max-budget <USD>: a spending cap is required');
   for (const ins of optValues(args, ['--instruction'])) {
-    if (CREDENTIAL_HINT.test(ins)) return 'identifiants dans --instruction : mets-les dans un fichier ignoré par Git et passe --instruction-file (jamais dans la commande ni dans la conversation)';
+    if (CREDENTIAL_HINT.test(ins)) return tx('identifiants dans --instruction : mets-les dans un fichier ignoré par Git et passe --instruction-file (jamais dans la commande ni dans la conversation)', 'credentials in --instruction: put them in a file ignored by Git and pass --instruction-file (never in the command or the conversation)');
   }
   const targets = optValues(args, ['-t', '--target']);
   for (const file of optValues(args, ['--target-list'])) {
     let content = null;
     try { content = readFile ? readFile(file) : null; } catch { content = null; }
-    if (content === null) return `liste de cibles illisible (${file}) : impossible de vérifier le périmètre`;
+    if (content === null) return tx(`liste de cibles illisible (${file}) : impossible de vérifier le périmètre`, `unreadable target list (${file}): the scope cannot be checked`);
     targets.push(...content.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')));
   }
   const resume = args.includes('-r') || args.includes('--resume') || args.some((a) => a.startsWith('--resume='));
-  if (!targets.length && !resume) return 'aucune cible (-t) : impossible de vérifier le périmètre';
+  if (!targets.length && !resume) return tx('aucune cible (-t) : impossible de vérifier le périmètre', 'no target (-t): the scope cannot be checked');
   const scope = profile.authorization.scope;
   for (const t of targets) {
     const c = classifyTarget(t);
-    if (c.kind === 'code' && readOnly) return `agent en lecture seule : Strix monte « ${t} » en écriture ; l'analyse de code se lance sur une copie propre (git worktree), par l'utilisateur ou l'agent principal`;
+    if (c.kind === 'code' && readOnly) return tx(`agent en lecture seule : Strix monte « ${t} » en écriture ; l'analyse de code se lance sur une copie propre (git worktree), par l'utilisateur ou l'agent principal`, `read-only agent: Strix mounts "${t}" with write access; code analysis runs on a clean copy (git worktree), started by the user or the main agent`);
     if (!inScope(c, scope)) {
       return c.kind === 'code'
-        ? `cible de code « ${t} » hors périmètre : ajoute "code" à authorization.scope pour autoriser l'analyse de code`
-        : `cible « ${t} » hors périmètre autorisé (${scope.join(', ')})`;
+        ? tx(`cible de code « ${t} » hors périmètre : ajoute "code" à authorization.scope pour autoriser l'analyse de code`, `code target "${t}" out of scope: add "code" to authorization.scope to allow code analysis`)
+        : tx(`cible « ${t} » hors périmètre autorisé (${scope.join(', ')})`, `target "${t}" outside the authorised scope (${scope.join(', ')})`);
     }
   }
   return null;
@@ -205,7 +210,7 @@ export function inspectStrix(words, { readOnly = false, profile = null, readFile
 
 /** Cherche Strix dans chaque segment, y compris dans un sous-shell entre guillemets et via « kit.mjs strix ». */
 export function checkStrixAnywhere(cmd, opts, depth) {
-  if (depth > 3) return 'commande Strix trop imbriquée : lance-la directement';
+  if (depth > 3) return tx('commande Strix trop imbriquée : lance-la directement', 'Strix command nested too deeply: run it directly');
   for (const words of splitCommand(cmd)) {
     for (const w of words) {
       if (/\s/.test(w) && /strix/i.test(w)) {
@@ -241,7 +246,7 @@ export function inspect(command, { readOnly = false, profile = null, readFile = 
       && !/[;&|]/.test(cmd.replace(/\|\|/g, ''))
       && !/--(autofix|fix)\b/.test(cmd);
     if (!scannerReport) {
-      for (const [re, reason] of WRITE_PATTERNS) if (re.test(cmd)) return { action: 'block', reason: `agent en lecture seule : ${reason}` };
+      for (const [re, reason, reasonEn] of WRITE_PATTERNS) if (re.test(cmd)) return { action: 'block', reason: `agent en lecture seule : ${reason}`, reasonEn: `read-only agent: ${reasonEn}` };
     }
   }
   if (RELEASE.test(cmd)) return { action: 'gate', reason: 'livraison, publication ou déploiement' };
@@ -298,6 +303,7 @@ async function main() {
   // Racine du projet : celle donnée par Claude Code, sinon celle où ce hook est installé (.kit/hooks/guard.mjs).
   const root = process.env.CLAUDE_PROJECT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const M = MSG[projectLang(root)];
+  setGuardLang(projectLang(root));
   let profile = null;
   if (/\bstrix\b/i.test(command)) {
     try {
@@ -315,7 +321,7 @@ async function main() {
       const { runGate } = await import(pathToFileURL(path.join(root, '.kit', 'lib', 'gate.mjs')).href);
       const result = runGate({ root });
       if (result.blockers.length) {
-        const list = result.blockers.slice(0, 5).map((b) => `- ${b.finding.id} : ${b.finding.title} (${b.reason})`).join('\n');
+        const list = result.blockers.slice(0, 5).map((b) => `- ${b.finding.id}${EN ? ':' : ' :'} ${b.finding.title} (${b.reason})`).join('\n');
         deny(M.blocked(result.profile.profile, list));
       }
     } catch (e) {

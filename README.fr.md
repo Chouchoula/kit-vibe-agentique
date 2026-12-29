@@ -39,7 +39,7 @@
 | Porte de sécurité | aucune | ✅ CLI local + hook Claude Code avant `git push` + GitHub Actions |
 | Niveaux de sécurité | aucun | ✅ L1 / L2 / L3 alignés OWASP ASVS 5.0, SAMM 2.0, NIST SSDF 1.1 |
 | Protection des secrets | aucune | ✅ `.env` et clés interdits en lecture, `git push --force` et `curl \| sh` refusés |
-| Validé et testé | rarement | ✅ `kit validate` + 56 tests automatiques sous Linux, macOS et Windows |
+| Validé et testé | rarement | ✅ `kit validate` + 58 tests automatiques sous Linux, macOS et Windows |
 | Qualité du design | « look IA » générique | ✅ équipe design + Impeccable, UI UX Pro Max, frontend-design d'Anthropic, règles d'interface de Vercel |
 | Dépendances | variables | ✅ le cœur n'exige que Node.js ≥ 18 (la recherche UI UX Pro Max utilise Python 3) |
 

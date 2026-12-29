@@ -4,6 +4,7 @@
 // ni de vrais utilisateurs (skills comportement-utilisateurs et tests-experience-automatiques).
 import fs from 'node:fs';
 import path from 'node:path';
+import { t } from './util.mjs';
 
 const EXT = /\.(html?|jsx|tsx|vue|svelte|astro|js|mjs|ts)$/i;
 const MARKUP = /\.(html?|jsx|tsx|vue|svelte|astro)$/i;
@@ -11,16 +12,16 @@ const SKIP = /(^|[\\/])(node_modules|\.git|dist|build|out|\.next|\.nuxt|\.expo|v
 const TEST = /(^|[\\/])(tests?|__tests__|spec|e2e|fixtures?|mocks?)([\\/]|$)|\.(test|spec)\.[a-z]+$/i;
 
 export const RULES = [
-  { id: 'UX001', gravite: 3, titre: 'Page sans balise viewport', aide: 'Sans <meta name="viewport" content="width=device-width, initial-scale=1">, la page s\'affiche en miniature sur téléphone.' },
-  { id: 'UX002', gravite: 4, titre: 'Zoom bloqué', aide: 'user-scalable=no ou maximum-scale=1 empêche les personnes malvoyantes d\'agrandir (WCAG 1.4.4). Retirer ces valeurs.' },
-  { id: 'UX003', gravite: 2, titre: 'Langue de la page non déclarée', aide: 'Ajouter lang="fr" (ou la langue réelle) sur <html> : les lecteurs d\'écran prononcent mal sinon.' },
-  { id: 'UX004', gravite: 3, titre: 'Image sans texte alternatif', aide: 'Ajouter alt="description" (ou alt="" si l\'image est décorative).' },
-  { id: 'UX005', gravite: 3, titre: 'Champ sans libellé', aide: 'Associer un <label for="…">, ou aria-label / aria-labelledby. Un placeholder ne suffit pas.' },
-  { id: 'UX006', gravite: 2, titre: 'Formulaire long', aide: 'Plus de 8 champs dans un formulaire : supprimer ce qui n\'est pas indispensable, préremplir, ou découper (recherche de Baymard Institute).' },
-  { id: 'UX007', gravite: 2, titre: 'Demande de notification à l\'ouverture', aide: 'Demander la permission après une action de l\'utilisateur qui en montre l\'intérêt, pas au chargement.' },
-  { id: 'UX008', gravite: 3, titre: 'Case marketing ou partage précochée', aide: 'Motif trompeur et consentement non valable (RGPD) : laisser la case décochée.' },
-  { id: 'UX009', gravite: 2, titre: 'Urgence ou rareté écrite en dur', aide: 'Un « Plus que 3 ! » ou un compte à rebours doit venir de données réelles, sinon c\'est un motif trompeur.' },
-  { id: 'UX010', gravite: 2, titre: 'Culpabilisation dans un refus', aide: 'Remplacer « Non merci, je n\'aime pas économiser » par un bouton neutre « Non merci ».' },
+  { id: 'UX001', gravite: 3, titre: 'Page sans balise viewport', aide: 'Sans <meta name="viewport" content="width=device-width, initial-scale=1">, la page s\'affiche en miniature sur téléphone.', titreEn: "Page without a viewport tag", aideEn: "Without <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">, the page shows as a miniature on phones." },
+  { id: 'UX002', gravite: 4, titre: 'Zoom bloqué', aide: 'user-scalable=no ou maximum-scale=1 empêche les personnes malvoyantes d\'agrandir (WCAG 1.4.4). Retirer ces valeurs.', titreEn: "Zoom blocked", aideEn: "user-scalable=no or maximum-scale=1 stops people with low vision from zooming in (WCAG 1.4.4). Remove these values." },
+  { id: 'UX003', gravite: 2, titre: 'Langue de la page non déclarée', aide: 'Ajouter lang="fr" (ou la langue réelle) sur <html> : les lecteurs d\'écran prononcent mal sinon.', titreEn: "Page language not declared", aideEn: "Add lang=\"en\" (or the real language) on <html>: otherwise screen readers mispronounce the text." },
+  { id: 'UX004', gravite: 3, titre: 'Image sans texte alternatif', aide: 'Ajouter alt="description" (ou alt="" si l\'image est décorative).', titreEn: "Image without alternative text", aideEn: "Add alt=\"description\" (or alt=\"\" if the image is decorative)." },
+  { id: 'UX005', gravite: 3, titre: 'Champ sans libellé', aide: 'Associer un <label for="…">, ou aria-label / aria-labelledby. Un placeholder ne suffit pas.', titreEn: "Field without a label", aideEn: "Link a <label for=\"…\">, or use aria-label / aria-labelledby. A placeholder is not enough." },
+  { id: 'UX006', gravite: 2, titre: 'Formulaire long', aide: 'Plus de 8 champs dans un formulaire : supprimer ce qui n\'est pas indispensable, préremplir, ou découper (recherche de Baymard Institute).', titreEn: "Long form", aideEn: "More than 8 fields in one form: remove what is not essential, prefill, or split it (Baymard Institute research)." },
+  { id: 'UX007', gravite: 2, titre: 'Demande de notification à l\'ouverture', aide: 'Demander la permission après une action de l\'utilisateur qui en montre l\'intérêt, pas au chargement.', titreEn: "Notification request on page load", aideEn: "Ask for permission after a user action that shows interest, not on load." },
+  { id: 'UX008', gravite: 3, titre: 'Case marketing ou partage précochée', aide: 'Motif trompeur et consentement non valable (RGPD) : laisser la case décochée.', titreEn: "Marketing or sharing box pre-ticked", aideEn: "Dark pattern and invalid consent (GDPR): leave the box unticked." },
+  { id: 'UX009', gravite: 2, titre: 'Urgence ou rareté écrite en dur', aide: 'Un « Plus que 3 ! » ou un compte à rebours doit venir de données réelles, sinon c\'est un motif trompeur.', titreEn: "Hard-coded urgency or scarcity", aideEn: "\"Only 3 left!\" or a countdown must come from real data, otherwise it is a dark pattern." },
+  { id: 'UX010', gravite: 2, titre: 'Culpabilisation dans un refus', aide: 'Remplacer « Non merci, je n\'aime pas économiser » par un bouton neutre « Non merci ».', titreEn: "Guilt-tripping refusal", aideEn: "Replace \"No thanks, I don't like saving money\" with a neutral \"No thanks\" button." },
 ];
 const BY_ID = Object.fromEntries(RULES.map((r) => [r.id, r]));
 
@@ -40,7 +41,7 @@ const lineOf = (text, idx) => text.slice(0, idx).split('\n').length;
 
 export function scanUx(root) {
   const constats = [];
-  const add = (id, file, line, extrait) => constats.push({ regle: id, gravite: BY_ID[id].gravite, titre: BY_ID[id].titre, fichier: file, ligne: line, extrait: (extrait || '').trim().slice(0, 120), aide: BY_ID[id].aide });
+  const add = (id, file, line, extrait) => constats.push({ regle: id, gravite: BY_ID[id].gravite, titre: t(BY_ID[id].titre, BY_ID[id].titreEn), fichier: file, ligne: line, extrait: (extrait || '').trim().slice(0, 120), aide: t(BY_ID[id].aide, BY_ID[id].aideEn) });
   for (const file of walk(root, root)) {
     let text;
     try { text = fs.readFileSync(file, 'utf8'); } catch { continue; }
@@ -72,7 +73,7 @@ export function scanUx(root) {
       }
       for (const f of text.matchAll(/<form\b[\s\S]*?<\/form>/gi)) {
         const champs = [...f[0].matchAll(/<(input|select|textarea)\b[^>]*>/gi)].filter((x) => !/type\s*=\s*["'](hidden|submit|button|reset|image)["']/i.test(x[0])).length;
-        if (champs > 8) add('UX006', relp, lineOf(text, f.index), `${champs} champs`);
+        if (champs > 8) add('UX006', relp, lineOf(text, f.index), t(`${champs} champs`, `${champs} fields`));
       }
       for (const m of text.matchAll(/<input\b[^>]*type\s*=\s*["']checkbox["'][^>]*>/gi)) {
         if (!/\b(checked|defaultChecked)\b(?!\s*=\s*\{?\s*false)/.test(m[0])) continue;
@@ -111,7 +112,7 @@ export function rapportUx(constats, { lang = 'fr' } = {}) {
       : `${constats.length} indice(s). Indices statiques à confirmer en ouvrant le fichier ; ils ne remplacent ni les tests de parcours ni de vrais utilisateurs.`, ''];
   if (constats.length) {
     L.push(en ? '| severity | rule | where | finding | fix |' : '| gravité | règle | où | constat | correction |', '|---|---|---|---|---|');
-    for (const c of constats) L.push(`| ${c.gravite} ${G[c.gravite]} | ${c.regle} | \`${c.fichier}:${c.ligne}\` | ${c.titre} : \`${c.extrait.replace(/\|/g, '\\|').replace(/`/g, "'")}\` | ${c.aide} |`);
+    for (const c of constats) L.push(`| ${c.gravite} ${G[c.gravite]} | ${c.regle} | \`${c.fichier}:${c.ligne}\` | ${c.titre}${en ? ':' : ' :'} \`${c.extrait.replace(/\|/g, '\\|').replace(/`/g, "'")}\` | ${c.aide} |`);
   }
   return L.join('\n') + '\n';
 }

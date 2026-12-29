@@ -3,7 +3,7 @@
 // qu'il en reste, pour qu'aucun squelette vide ne parte dans une pull request.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './util.mjs';
+import { ROOT, t } from './util.mjs';
 import { PATHS, I18N_DIR, NAME_RE, CATEGORIES, ACCESS, isKitRepo, getLang } from './build.mjs';
 
 export const MARQUEUR = 'À COMPLÉTER';
@@ -145,7 +145,7 @@ Request: $ARGUMENTS
 `;
 
 function ecrire(fichier, contenu, crees) {
-  if (fs.existsSync(fichier)) throw new Error(`existe déjà : ${path.relative(ROOT, fichier)}`);
+  if (fs.existsSync(fichier)) throw new Error(t(`existe déjà : ${path.relative(ROOT, fichier)}`, `already exists: ${path.relative(ROOT, fichier)}`));
   fs.mkdirSync(path.dirname(fichier), { recursive: true });
   fs.writeFileSync(fichier, contenu);
   crees.push(path.relative(ROOT, fichier).split(path.sep).join('/'));
@@ -153,7 +153,7 @@ function ecrire(fichier, contenu, crees) {
 
 /** Crée les fichiers et renvoie la liste des chemins créés. */
 export function scaffold(type, nom, opts = {}) {
-  if (!nom || !NAME_RE.test(nom) || nom.length > 64) throw new Error('nom invalide : minuscules, chiffres et tirets (ex. « cartes-hors-ligne »)');
+  if (!nom || !NAME_RE.test(nom) || nom.length > 64) throw new Error(t('nom invalide : minuscules, chiffres et tirets (ex. « cartes-hors-ligne »)', 'invalid name: lowercase letters, digits and hyphens (e.g. "offline-maps")'));
   const kit = isKitRepo();
   const lang = getLang();
   const crees = [];
@@ -163,17 +163,17 @@ export function scaffold(type, nom, opts = {}) {
   } else if (type === 'agent') {
     const cat = opts.categorie || 'dev';
     const acc = opts.acces || 'read-only';
-    if (!CATEGORIES.includes(cat)) throw new Error(`catégorie : ${CATEGORIES.join(', ')}`);
-    if (!ACCESS.includes(acc)) throw new Error(`accès : ${ACCESS.join(', ')}`);
+    if (!CATEGORIES.includes(cat)) throw new Error(t(`catégorie : ${CATEGORIES.join(', ')}`, `category: ${CATEGORIES.join(', ')}`));
+    if (!ACCESS.includes(acc)) throw new Error(t(`accès : ${ACCESS.join(', ')}`, `access: ${ACCESS.join(', ')}`));
     ecrire(path.join(PATHS.agentsSrc, `${nom}.md`), lang === 'en' && !kit ? agentEn(nom, cat, acc) : agentFr(nom, cat, acc), crees);
     if (kit) ecrire(path.join(I18N_DIR, 'en', 'agents', `${nom}.md`), agentEn(nom, cat, acc), crees);
   } else if (type === 'commande' || type === 'command') {
     const enName = opts.en || nom;
-    if (!NAME_RE.test(enName)) throw new Error('nom anglais invalide');
+    if (!NAME_RE.test(enName)) throw new Error(t('nom anglais invalide', 'invalid English name'));
     ecrire(path.join(PATHS.commandsSrc, `${nom}.md`), lang === 'en' && !kit ? cmdEn(nom) : cmdFr(nom), crees);
     if (kit) ecrire(path.join(I18N_DIR, 'en', 'commands', `${nom}.md`), cmdEn(enName), crees);
   } else {
-    throw new Error('type : skill, agent ou commande');
+    throw new Error(t('type : skill, agent ou commande', 'type: skill, agent or command'));
   }
   return crees;
 }

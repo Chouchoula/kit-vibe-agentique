@@ -4,6 +4,7 @@
 // classés comme secrets et donc bloquants. Voir docs/CHECKLIST-SECURITE.md et la commande /securiser.
 import fs from 'node:fs';
 import path from 'node:path';
+import { t } from './util.mjs';
 import { spawnSync } from 'node:child_process';
 
 const EXT = /\.(m?[jt]sx?|cjs|vue|svelte|astro|py|php|rb|go|java|kt|cs|html?)$|(^|[\\/])\.env(\.[\w-]+)?$|(^|[\\/])(settings|config)\.(py|ya?ml|json)$/i;
@@ -13,47 +14,68 @@ const PUBLIC_DIRS = ['public', 'static', 'www', 'wwwroot', 'htdocs', 'public_htm
 
 export const RULES = [
   { id: 'DUR001', name: 'mode-debug-en-production', severity: '7.0', level: 'error', point: 20,
-    text: 'Mode débogage activé dans une configuration qui peut partir en production (DEBUG=True, debug=True, APP_DEBUG=true) : il expose des traces, des variables et parfois une console. Le désactiver en production.' },
+    text: 'Mode débogage activé dans une configuration qui peut partir en production (DEBUG=True, debug=True, APP_DEBUG=true) : il expose des traces, des variables et parfois une console. Le désactiver en production.',
+    en: "Debug mode enabled in a configuration that can reach production (DEBUG=True, debug=True, APP_DEBUG=true): it exposes traces, variables and sometimes a console. Turn it off in production." },
   { id: 'DUR002', name: 'cors-trop-ouvert', severity: '7.0', level: 'error', point: 13,
-    text: 'CORS trop ouvert : toutes les origines acceptées (« * », origine renvoyée telle quelle, CORS_ALLOW_ALL_ORIGINS), parfois avec les cookies. Lister les origines autorisées.' },
+    text: 'CORS trop ouvert : toutes les origines acceptées (« * », origine renvoyée telle quelle, CORS_ALLOW_ALL_ORIGINS), parfois avec les cookies. Lister les origines autorisées.',
+    en: "CORS too open: every origin accepted (\"*\", origin echoed back, CORS_ALLOW_ALL_ORIGINS), sometimes with cookies. List the allowed origins." },
   { id: 'DUR003', name: 'cookie-non-securise', severity: '6.5', level: 'error', point: 15,
-    text: 'Cookie de session sans protection (httpOnly ou secure à false, SameSite=None sans Secure, *_COOKIE_SECURE=False) : il peut être lu par un script ou envoyé en clair. Activer HttpOnly, Secure et SameSite=Lax ou Strict.' },
+    text: 'Cookie de session sans protection (httpOnly ou secure à false, SameSite=None sans Secure, *_COOKIE_SECURE=False) : il peut être lu par un script ou envoyé en clair. Activer HttpOnly, Secure et SameSite=Lax ou Strict.',
+    en: "Unprotected session cookie (httpOnly or secure set to false, SameSite=None without Secure, *_COOKIE_SECURE=False): a script can read it, or it travels in clear text. Turn on HttpOnly, Secure and SameSite=Lax or Strict." },
   { id: 'DUR004', name: 'requete-sql-construite', severity: '8.5', level: 'error', point: 10,
-    text: 'Requête SQL construite par concaténation ou interpolation de variables : risque d\'injection SQL. Utiliser des requêtes paramétrées ou l\'ORM.' },
+    text: 'Requête SQL construite par concaténation ou interpolation de variables : risque d\'injection SQL. Utiliser des requêtes paramétrées ou l\'ORM.',
+    en: "SQL query built by concatenating or interpolating variables: SQL injection risk. Use parameterised queries or the ORM." },
   { id: 'DUR005', name: 'insertion-html-brute', severity: '6.0', level: 'warning', point: 7,
-    text: 'Insertion de HTML brut (dangerouslySetInnerHTML, innerHTML, v-html, {@html}, |safe, mark_safe) : faille XSS si le contenu vient d\'un utilisateur. Afficher du texte, ou assainir avec DOMPurify ou équivalent.' },
+    text: 'Insertion de HTML brut (dangerouslySetInnerHTML, innerHTML, v-html, {@html}, |safe, mark_safe) : faille XSS si le contenu vient d\'un utilisateur. Afficher du texte, ou assainir avec DOMPurify ou équivalent.',
+    en: "Raw HTML insertion (dangerouslySetInnerHTML, innerHTML, v-html, {@html}, |safe, mark_safe): XSS flaw if the content comes from a user. Display text, or sanitise with DOMPurify or equivalent." },
   { id: 'DUR006', name: 'hachage-faible-mot-de-passe', severity: '8.0', level: 'error', point: 5,
-    text: 'Mot de passe haché avec un algorithme rapide (MD5, SHA-1, SHA-256…) ou bcrypt avec un coût inférieur à 10 : il se casse rapidement en cas de fuite. Utiliser Argon2id (ou bcrypt coût ≥ 10 sur un ancien système).' },
+    text: 'Mot de passe haché avec un algorithme rapide (MD5, SHA-1, SHA-256…) ou bcrypt avec un coût inférieur à 10 : il se casse rapidement en cas de fuite. Utiliser Argon2id (ou bcrypt coût ≥ 10 sur un ancien système).',
+    en: "Password hashed with a fast algorithm (MD5, SHA-1, SHA-256…) or bcrypt with a cost below 10: it is cracked quickly after a leak. Use Argon2id (or bcrypt cost ≥ 10 on an older system)." },
   { id: 'DUR007', name: 'fichier-expose', severity: '7.5', level: 'error', point: 23,
-    text: 'Fichier sensible dans un dossier servi publiquement (sauvegarde, base de données, dossier .git, carte de sources, clé) : n\'importe qui peut le télécharger. Le retirer du dossier public.' },
+    text: 'Fichier sensible dans un dossier servi publiquement (sauvegarde, base de données, dossier .git, carte de sources, clé) : n\'importe qui peut le télécharger. Le retirer du dossier public.',
+    en: "Sensitive file in a publicly served folder (backup, database, .git folder, source map, key): anyone can download it. Remove it from the public folder." },
   { id: 'DUR008', name: 'fichier-secret-expose', severity: '9.5', level: 'error', category: 'secret', point: 23,
-    text: 'Fichier d\'environnement ou clé privée dans un dossier servi publiquement : les secrets sont téléchargeables. Le retirer, puis révoquer et remplacer les secrets.' },
+    text: 'Fichier d\'environnement ou clé privée dans un dossier servi publiquement : les secrets sont téléchargeables. Le retirer, puis révoquer et remplacer les secrets.',
+    en: "Environment file or private key in a publicly served folder: the secrets can be downloaded. Remove it, then revoke and replace the secrets." },
   { id: 'DUR009', name: 'televersement-sans-limite', severity: '6.5', level: 'error', point: 18,
-    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy, Flask, FastAPI) : déni de service et dépôt de fichiers dangereux. Fixer limits.fileSize et vérifier le contenu réel du fichier.' },
+    text: 'Téléversement de fichiers sans limite de taille ou sans filtre de type visible (multer, formidable, busboy, Flask, FastAPI) : déni de service et dépôt de fichiers dangereux. Fixer une taille maximale (limits.fileSize, MAX_CONTENT_LENGTH, max_body_size) et vérifier le contenu réel du fichier.',
+    en: "File upload with no visible size limit or type filter (multer, formidable, busboy, Flask, FastAPI): denial of service and upload of dangerous files. Set a size limit (limits.fileSize, MAX_CONTENT_LENGTH, max_body_size) and check the file's real content." },
   { id: 'DUR010', name: 'en-tetes-securite-absents', severity: '5.5', level: 'warning', point: 14,
-    text: 'Aucun en-tête de sécurité visible (helmet, Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) pour ce serveur web. Les ajouter, HSTS compris pour imposer HTTPS.' },
+    text: 'Aucun en-tête de sécurité visible (helmet, Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) pour ce serveur web. Les ajouter, HSTS compris pour imposer HTTPS.',
+    en: "No visible security header (helmet, Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options) for this web server. Add them, HSTS included to enforce HTTPS." },
   { id: 'DUR011', name: 'https-non-impose', severity: '5.5', level: 'warning', point: 4,
-    text: 'HTTPS non imposé : redirection désactivée (SECURE_SSL_REDIRECT=False) ou adresse http:// vers un service distant. Utiliser https:// partout et activer HSTS.' },
+    text: 'HTTPS non imposé : redirection désactivée (SECURE_SSL_REDIRECT=False) ou adresse http:// vers un service distant. Utiliser https:// partout et activer HSTS.',
+    en: "HTTPS not enforced: redirect turned off (SECURE_SSL_REDIRECT=False) or http:// address to a remote service. Use https:// everywhere and turn on HSTS." },
   { id: 'DUR012', name: 'pas-de-limite-de-requetes', severity: '6.0', level: 'warning', point: 12,
-    text: 'Routes de connexion, d\'inscription ou de code présentes, mais aucune limitation de débit visible dans le projet : attaques par force brute possibles. Ajouter une limite de requêtes par IP et par compte.' },
+    text: 'Routes de connexion, d\'inscription ou de code présentes, mais aucune limitation de débit visible dans le projet : attaques par force brute possibles. Ajouter une limite de requêtes par IP et par compte.',
+    en: "Login, sign-up or code routes exist, but no rate limiting is visible in the project: brute-force attacks are possible. Add a request limit per IP and per account." },
   { id: 'DUR013', name: 'route-admin-sans-controle', severity: '7.5', level: 'error', point: 9,
-    text: 'Route d\'administration déclarée sans contrôle d\'authentification ou de rôle visible à proximité. Vérifier qu\'un middleware ou un garde exige un administrateur connecté, côté serveur.' },
+    text: 'Route d\'administration déclarée sans contrôle d\'authentification ou de rôle visible à proximité. Vérifier qu\'un middleware ou un garde exige un administrateur connecté, côté serveur.',
+    en: "Admin route declared with no authentication or role check visible nearby. Verify that a middleware or guard requires a signed-in administrator, on the server." },
   { id: 'DUR014', name: 'csrf-absent', severity: '6.0', level: 'warning', point: 16,
-    text: 'Sessions par cookie utilisées, mais aucune protection CSRF visible (jeton CSRF, SameSite=Lax/Strict) : un site tiers peut déclencher des actions au nom de l\'utilisateur.' },
+    text: 'Sessions par cookie utilisées, mais aucune protection CSRF visible (jeton CSRF, SameSite=Lax/Strict) : un site tiers peut déclencher des actions au nom de l\'utilisateur.',
+    en: "Cookie sessions used, but no visible CSRF protection (CSRF token, SameSite=Lax/Strict): another site can trigger actions on the user's behalf." },
   { id: 'DUR015', name: 'variables-environnement-non-documentees', severity: '4.0', level: 'warning', point: 11,
-    text: 'Variables d\'environnement utilisées par le code mais absentes du fichier d\'exemple (.env.example), ou aucun fichier d\'exemple : configuration incomplète en production. Les documenter et les valider au démarrage.' },
+    text: 'Variables d\'environnement utilisées par le code mais absentes du fichier d\'exemple (.env.example), ou aucun fichier d\'exemple : configuration incomplète en production. Les documenter et les valider au démarrage.',
+    en: "Environment variables used by the code but missing from the example file (.env.example), or no example file: incomplete configuration in production. Document them and validate them at start-up." },
   { id: 'DUR016', name: 'dependance-inutilisee', severity: '2.0', level: 'note', point: 22,
-    text: 'Dépendance déclarée dans package.json mais jamais importée ni utilisée dans les scripts : surface d\'attaque inutile. La retirer après vérification.' },
+    text: 'Dépendance déclarée dans package.json mais jamais importée ni utilisée dans les scripts : surface d\'attaque inutile. La retirer après vérification.',
+    en: "Dependency declared in package.json but never imported nor used in the scripts: needless attack surface. Remove it after checking." },
   { id: 'DUR017', name: 'env-suivi-par-git', severity: '9.0', level: 'error', category: 'secret', point: 2,
-    text: 'Fichier .env (hors exemple) suivi par Git : ses secrets sont dans l\'historique. Le retirer du suivi, l\'ajouter à .gitignore, puis révoquer et remplacer les secrets.' },
+    text: 'Fichier .env (hors exemple) suivi par Git : ses secrets sont dans l\'historique. Le retirer du suivi, l\'ajouter à .gitignore, puis révoquer et remplacer les secrets.',
+    en: ".env file (not an example) tracked by Git: its secrets are in the history. Stop tracking it, add it to .gitignore, then revoke and replace the secrets." },
   { id: 'DUR018', name: 'env-absent-de-gitignore', severity: '4.0', level: 'warning', point: 2,
-    text: 'Le fichier .gitignore ne protège pas .env : un secret risque d\'être commité. Ajouter .env et .env.* (sauf .env.example).' },
+    text: 'Le fichier .gitignore ne protège pas .env : un secret risque d\'être commité. Ajouter .env et .env.* (sauf .env.example).',
+    en: "The .gitignore file does not protect .env: a secret could be committed. Add .env and .env.* (except .env.example)." },
   { id: 'DUR019', name: 'pas-de-journal-securite', severity: '4.0', level: 'warning', point: 8,
-    text: 'Routes de connexion présentes mais aucune journalisation visible (logger, pino, winston, logging, Sentry) : les tentatives suspectes ne laissent pas de trace. Journaliser les échecs de connexion, réinitialisations et changements de rôle.' },
+    text: 'Routes de connexion présentes mais aucune journalisation visible (logger, pino, winston, logging, Sentry) : les tentatives suspectes ne laissent pas de trace. Journaliser les échecs de connexion, réinitialisations et changements de rôle.',
+    en: "Login routes exist but no logging is visible (logger, pino, winston, logging, Sentry): suspicious attempts leave no trace. Log failed logins, resets and role changes." },
   { id: 'DUR020', name: 'secret-dans-historique-git', severity: '9.5', level: 'error', category: 'secret', point: 24,
-    text: 'Secret détecté dans l\'historique Git (un commit passé l\'a ajouté, même s\'il a été retiré depuis) : il reste lisible par toute personne qui a cloné le dépôt. Révoquer et remplacer le secret ; réécrire l\'historique seulement après coup (git filter-repo).' },
+    text: 'Secret détecté dans l\'historique Git (un commit passé l\'a ajouté, même s\'il a été retiré depuis) : il reste lisible par toute personne qui a cloné le dépôt. Révoquer et remplacer le secret ; réécrire l\'historique seulement après coup (git filter-repo).',
+    en: "Secret found in the Git history (a past commit added it, even if it was removed since): anyone who cloned the repository can still read it. Revoke and replace the secret; rewrite the history only afterwards (git filter-repo)." },
   { id: 'DUR021', name: 'env-dans-historique-git', severity: '8.0', level: 'error', category: 'secret', point: 24,
-    text: 'Un fichier .env a été commité dans le passé : les secrets qu\'il contenait sont dans l\'historique. Les considérer comme exposés : révoquer et remplacer.' },
+    text: 'Un fichier .env a été commité dans le passé : les secrets qu\'il contenait sont dans l\'historique. Les considérer comme exposés : révoquer et remplacer.',
+    en: "A .env file was committed in the past: the secrets it held are in the history. Treat them as exposed: revoke and replace them." },
 ];
 const BY_ID = Object.fromEntries(RULES.map((r) => [r.id, r]));
 
@@ -95,12 +117,14 @@ export function scanHardening(root) {
   const findings = [];
   const add = (rule, file, line, detail) => findings.push({ rule, file, line, ...(detail ? { detail } : {}) });
   const files = walk(root, root);
-  const limiteTeleversementPy = [...files, ...walk(root, root, [], /\.conf$/i)].filter((f) => !TEST.test(f)).some((f) => /MAX_CONTENT_LENGTH|client_max_body_size|limit_upload_size/.test((exists(f) ? fs.readFileSync(f, 'utf8') : '')));
   const texts = new Map();
   for (const f of files) {
-    try { const t = fs.readFileSync(f, 'utf8'); if (t.length < 1_500_000) texts.set(path.relative(root, f).split(path.sep).join('/'), t); } catch { /* illisible */ }
+    try { const txt = fs.readFileSync(f, 'utf8'); if (txt.length < 1_500_000) texts.set(path.relative(root, f).split(path.sep).join('/'), txt); } catch { /* illisible */ }
   }
   const all = [...texts.values()].join('\n');
+  // Limite de taille pour Flask et FastAPI : réglage du projet (hors commentaires) ou du serveur (nginx, .conf).
+  const pyLimit = [...texts].some(([relp, txt]) => /\.py$/i.test(relp) && /^[^#\n]*\b(MAX_CONTENT_LENGTH['"\]]*|max_body_size)\s*=(?!=)(?!\s*None\b)/m.test(txt))
+    || walk(root, root, [], /\.conf$/i).some((f) => { try { return /^\s*client_max_body_size\s+(?!0\s*;)/m.test(fs.readFileSync(f, 'utf8')); } catch { return false; } });
   let firstAuthRoute = null;
   let expressFile = null;
   let firstSensitiveRoute = null;
@@ -118,24 +142,24 @@ export function scanHardening(root) {
       if (!isDevFile && /^\s*DEBUG\s*=\s*True\b/.test(l) && /\.py$/.test(relp)) add('DUR001', relp, i + 1);
       if (/\.run\([^)]*debug\s*=\s*True/.test(l)) add('DUR001', relp, i + 1);
       if (isProdEnv && /^\s*(APP_DEBUG|DEBUG)\s*=\s*(true|1|True)\b/.test(l)) add('DUR001', relp, i + 1);
-      if (/productionBrowserSourceMaps\s*:\s*true/.test(l)) add('DUR007', relp, i + 1, 'cartes de sources publiées en production');
+      if (/productionBrowserSourceMaps\s*:\s*true/.test(l)) add('DUR007', relp, i + 1, t('cartes de sources publiées en production', 'source maps published in production'));
     });
     if (isEnv) continue;
 
     // DUR002 CORS
     lines.forEach((l, i) => {
       const win = lines.slice(Math.max(0, i - 4), i + 5).join('\n');
-      if (/origin\s*:\s*['"]\*['"]/.test(l) && /credentials\s*:\s*true/.test(win)) add('DUR002', relp, i + 1, 'toutes les origines avec cookies');
-      else if (/origin\s*:\s*true\b/.test(l) || /callback\(\s*null\s*,\s*origin\s*\)/.test(l)) add('DUR002', relp, i + 1, 'origine renvoyée telle quelle');
+      if (/origin\s*:\s*['"]\*['"]/.test(l) && /credentials\s*:\s*true/.test(win)) add('DUR002', relp, i + 1, t('toutes les origines avec cookies', 'every origin, with cookies'));
+      else if (/origin\s*:\s*true\b/.test(l) || /callback\(\s*null\s*,\s*origin\s*\)/.test(l)) add('DUR002', relp, i + 1, t('origine renvoyée telle quelle', 'origin echoed back'));
       else if (/CORS_(ALLOW_ALL_ORIGINS|ORIGIN_ALLOW_ALL)\s*=\s*True/.test(l)) add('DUR002', relp, i + 1);
-      else if (/Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]\*['"]/.test(l) && /Allow-Credentials['"]?\s*[,:]\s*['"]?true/i.test(win)) add('DUR002', relp, i + 1, 'toutes les origines avec cookies');
+      else if (/Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]\*['"]/.test(l) && /Allow-Credentials['"]?\s*[,:]\s*['"]?true/i.test(win)) add('DUR002', relp, i + 1, t('toutes les origines avec cookies', 'every origin, with cookies'));
     });
 
     // DUR003 cookies
     lines.forEach((l, i) => {
       if (/\b(httpOnly|httponly)\s*:\s*false\b/.test(l) || /\bsecure\s*:\s*false\b/.test(l) && /cookie|session/i.test(lines.slice(Math.max(0, i - 6), i + 2).join('\n'))) add('DUR003', relp, i + 1);
       if (/(SESSION|CSRF)_COOKIE_(SECURE|HTTPONLY)\s*=\s*False/.test(l)) add('DUR003', relp, i + 1);
-      if (/sameSite\s*:\s*['"]none['"]/i.test(l) && !/secure\s*:\s*true/.test(lines.slice(Math.max(0, i - 4), i + 5).join('\n'))) add('DUR003', relp, i + 1, 'SameSite=None sans Secure');
+      if (/sameSite\s*:\s*['"]none['"]/i.test(l) && !/secure\s*:\s*true/.test(lines.slice(Math.max(0, i - 4), i + 5).join('\n'))) add('DUR003', relp, i + 1, t('SameSite=None sans Secure', 'SameSite=None without Secure'));
     });
 
     // DUR004 SQL construit
@@ -144,9 +168,9 @@ export function scanHardening(root) {
       if (!call) return;
       const rest = l.slice(call.index + call[0].length) + (lines[i + 1] || '');
       const sql = /(SELECT|INSERT|UPDATE|DELETE|WHERE|FROM)\b/i;
-      if (/`[^`]*\$\{/.test(rest) && sql.test(rest)) add('DUR004', relp, i + 1, 'interpolation ${…}');
-      else if (/['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*['"]\s*\+\s*[A-Za-z_$]/i.test(rest)) add('DUR004', relp, i + 1, 'concaténation');
-      else if (/\bf['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*\{/i.test(rest) || /['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*%s?['"]\s*%\s*[\w(]/i.test(rest)) add('DUR004', relp, i + 1, 'formatage de chaîne');
+      if (/`[^`]*\$\{/.test(rest) && sql.test(rest)) add('DUR004', relp, i + 1, t('interpolation ${…}', '${…} interpolation'));
+      else if (/['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*['"]\s*\+\s*[A-Za-z_$]/i.test(rest)) add('DUR004', relp, i + 1, t('concaténation', 'concatenation'));
+      else if (/\bf['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*\{/i.test(rest) || /['"][^'"]*(SELECT|INSERT|UPDATE|DELETE|WHERE)[^'"]*%s?['"]\s*%\s*[\w(]/i.test(rest)) add('DUR004', relp, i + 1, t('formatage de chaîne', 'string formatting'));
     });
 
     // DUR005 HTML brut
@@ -164,22 +188,28 @@ export function scanHardening(root) {
       const win = lines.slice(Math.max(0, i - 3), i + 4).join('\n');
       if ((/createHash\(\s*['"](md5|sha1|sha256|sha512)['"]\s*\)/.test(l) || /hashlib\.(md5|sha1|sha256|sha512)\(/.test(l) || /\b(md5|sha1)\(\s*\$?\w*pass/i.test(l)) && /pass(word|wd)?|mot.?de.?passe|mdp/i.test(win)) add('DUR006', relp, i + 1);
       const b = /bcrypt\w*\.(hash|hashSync|genSalt|genSaltSync)\([^)]*?\b([4-9])\s*\)/.exec(l) || /bcrypt\.gensalt\(\s*(rounds\s*=\s*)?([4-9])\s*\)/.exec(l);
-      if (b) add('DUR006', relp, i + 1, `bcrypt coût ${b[2]}`);
+      if (b) add('DUR006', relp, i + 1, t(`bcrypt coût ${b[2]}`, `bcrypt cost ${b[2]}`));
     });
 
     // DUR009 téléversement
     lines.forEach((l, i) => {
-      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) { if (/\.py$/i.test(relp) && !limiteTeleversementPy && (/\brequest\.files\b|\bUploadFile\b/.test(l) || (/\bFile\s*\(/.test(l) && /fastapi|UploadFile/i.test(text)))) add('DUR009', relp, i + 1, 'pas de limite de taille'); return; }
+      if (/\.py$/i.test(relp)) {
+        // Python : Flask (request.files) et FastAPI / Starlette (UploadFile, File()) ; les lignes d'import ne comptent pas.
+        const upload = !/^\s*(#|from\b|import\b|\w+\s*,?\s*$)/.test(l) && (/\brequest\.files\b|\bUploadFile\b/.test(l) || (/\bFile\s*\(/.test(l) && /\bfastapi\b/i.test(text)));
+        if (upload && !pyLimit) add('DUR009', relp, i + 1, t('pas de limite de taille', 'no size limit'));
+        return;
+      }
+      if (!/\bmulter\(|\bformidable\(|new\s+IncomingForm\(|\bbusboy\(|Busboy\(/i.test(l)) return;
       const win = lines.slice(i, i + 10).join('\n');
-      if (!/limits|fileSize|maxFileSize|maxFiles/.test(win)) add('DUR009', relp, i + 1, 'pas de limite de taille');
-      else if (/\bmulter\(/.test(l) && !/fileFilter/.test(win) && !/fileTypeFromBuffer|file-type|magic|mimetype/i.test(text)) add('DUR009', relp, i + 1, 'pas de filtre de type');
+      if (!/limits|fileSize|maxFileSize|maxFiles/.test(win)) add('DUR009', relp, i + 1, t('pas de limite de taille', 'no size limit'));
+      else if (/\bmulter\(/.test(l) && !/fileFilter/.test(win) && !/fileTypeFromBuffer|file-type|magic|mimetype/i.test(text)) add('DUR009', relp, i + 1, t('pas de filtre de type', 'no type filter'));
     });
 
     // DUR011 HTTPS
     lines.forEach((l, i) => {
       if (/SECURE_SSL_REDIRECT\s*=\s*False/.test(l)) add('DUR011', relp, i + 1);
       const m = /['"`]http:\/\/(?!localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\]|[\w.-]*example\.(com|org)|www\.w3\.org|schemas\.|json-schema\.org|xmlns|purl\.org|ns\.adobe)[\w.-]+\.[a-z]{2,}/i.exec(l);
-      if (m && !/xmlns|DOCTYPE|@see|https?:\/\/[^'"`]*\.(dtd|xsd)/.test(l)) add('DUR011', relp, i + 1, 'adresse http://');
+      if (m && !/xmlns|DOCTYPE|@see|https?:\/\/[^'"`]*\.(dtd|xsd)/.test(l)) add('DUR011', relp, i + 1, t('adresse http://', 'http:// address'));
     });
 
     // DUR013 routes admin
@@ -201,14 +231,14 @@ export function scanHardening(root) {
   if (limitTarget && !RATE_LIMIT.test(all)) add('DUR012', limitTarget[0], limitTarget[1]);
   if (firstAuthRoute && !LOGGING.test(all)) add('DUR019', firstAuthRoute[0], firstAuthRoute[1]);
   if (SESSION_COOKIE.test(all) && !CSRF.test(all)) {
-    const [relp, text] = [...texts].find(([, t]) => SESSION_COOKIE.test(t));
+    const [relp, text] = [...texts].find(([, txt]) => SESSION_COOKIE.test(txt));
     add('DUR014', relp, lineOf(text, text.search(SESSION_COOKIE)));
   }
   const nextConfig = ['next.config.js', 'next.config.mjs', 'next.config.ts'].find((f) => exists(path.join(root, f)));
   const headersSeen = /helmet|Content-Security-Policy|Strict-Transport-Security|X-Content-Type-Options|SECURE_HSTS_SECONDS|SecurityMiddleware/i.test(all);
   const webServer = expressFile || serverFile;
   if (webServer && !headersSeen) add('DUR010', webServer[0], webServer[1]);
-  else if (webServer && !/Strict-Transport-Security|\bhsts\b|SECURE_HSTS_SECONDS|helmet\(/i.test(all)) add('DUR011', webServer[0], webServer[1], 'en-tête Strict-Transport-Security (HSTS) absent');
+  else if (webServer && !/Strict-Transport-Security|\bhsts\b|SECURE_HSTS_SECONDS|helmet\(/i.test(all)) add('DUR011', webServer[0], webServer[1], t('en-tête Strict-Transport-Security (HSTS) absent', 'Strict-Transport-Security (HSTS) header missing'));
   else if (nextConfig && !headersSeen && !/async\s+headers\s*\(/.test(fs.readFileSync(path.join(root, nextConfig), 'utf8'))) add('DUR010', nextConfig, 1);
 
   // DUR007 / DUR008 fichiers exposés dans les dossiers publics
@@ -224,13 +254,13 @@ export function scanHardening(root) {
         const full = path.join(cur, e.name);
         const relp = path.relative(root, full).split(path.sep).join('/');
         if (e.isDirectory()) {
-          if (e.name === '.git') add('DUR007', relp, 1, 'dossier .git publié');
+          if (e.name === '.git') add('DUR007', relp, 1, t('dossier .git publié', 'published .git folder'));
           else if (e.name !== 'node_modules') stack.push(full);
           continue;
         }
         if (/^\.env(\.(?!example|sample|template)[\w-]+)?$/.test(e.name) || /\.(pem|key|p12|pfx)$|^id_(rsa|ed25519)$/.test(e.name)) add('DUR008', relp, 1);
-        else if (/\.(sql|sqlite3?|db|bak|backup|dump|old|orig|swp)$|\.(zip|tar|tgz|gz|7z|rar)$/i.test(e.name) && !/\.(js|css)\.gz$/.test(e.name)) add('DUR007', relp, 1, 'sauvegarde ou base de données');
-        else if (/\.(js|css)\.map$/.test(e.name) && d !== 'dist' && d !== 'build') add('DUR007', relp, 1, 'carte de sources');
+        else if (/\.(sql|sqlite3?|db|bak|backup|dump|old|orig|swp)$|\.(zip|tar|tgz|gz|7z|rar)$/i.test(e.name) && !/\.(js|css)\.gz$/.test(e.name)) add('DUR007', relp, 1, t('sauvegarde ou base de données', 'backup or database'));
+        else if (/\.(js|css)\.map$/.test(e.name) && d !== 'dist' && d !== 'build') add('DUR007', relp, 1, t('carte de sources', 'source map'));
       }
     }
   }
@@ -264,7 +294,7 @@ export function scanHardening(root) {
   }
   for (const v of missingByExample.values()) {
     const names = [...v.names].slice(0, 12).join(', ');
-    add('DUR015', v.file, v.line, v.noExample ? `aucun fichier .env.example ; variables utilisées : ${names}` : `absentes : ${names}`);
+    add('DUR015', v.file, v.line, v.noExample ? t(`aucun fichier .env.example ; variables utilisées : ${names}`, `no .env.example file; variables used: ${names}`) : t(`absentes : ${names}`, `missing: ${names}`));
   }
 
   // DUR016 dépendances inutilisées (package.json racine)
@@ -302,15 +332,15 @@ export function scanHardening(root) {
 }
 
 const HISTORY_PATTERNS = [
-  ['clé AWS', /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
-  ['clé privée', /-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/],
-  ['clé Stripe live', /\b(sk|rk)_live_[0-9A-Za-z]{20,}/],
-  ['jeton GitHub', /\b(ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{36}\b|\bgithub_pat_[0-9A-Za-z_]{60,}/],
-  ['jeton Slack', /\bxox[baprs]-[0-9A-Za-z-]{10,}/],
-  ['clé Google', /\bAIza[0-9A-Za-z_-]{35}\b/],
-  ['clé SendGrid', /\bSG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}\b/],
-  ['clé Resend', /\bre_[0-9A-Za-z]{8,}_[0-9A-Za-z]{16,}/],
-  ['clé OpenAI / Anthropic', /\bsk-(proj-|ant-)?[0-9A-Za-z_-]{32,}/],
+  ['clé AWS', 'AWS key', /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
+  ['clé privée', 'private key', /-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/],
+  ['clé Stripe live', 'live Stripe key', /\b(sk|rk)_live_[0-9A-Za-z]{20,}/],
+  ['jeton GitHub', 'GitHub token', /\b(ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{36}\b|\bgithub_pat_[0-9A-Za-z_]{60,}/],
+  ['jeton Slack', 'Slack token', /\bxox[baprs]-[0-9A-Za-z-]{10,}/],
+  ['clé Google', 'Google key', /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ['clé SendGrid', 'SendGrid key', /\bSG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}\b/],
+  ['clé Resend', 'Resend key', /\bre_[0-9A-Za-z]{8,}_[0-9A-Za-z]{16,}/],
+  ['clé OpenAI / Anthropic', 'OpenAI / Anthropic key', /\bsk-(proj-|ant-)?[0-9A-Za-z_-]{32,}/],
 ];
 export function scanGitHistory(root) {
   const out = [];
@@ -324,7 +354,7 @@ export function scanGitHistory(root) {
     let commit = '';
     for (const l of added.stdout.split('\n')) {
       if (l.startsWith('@@')) { commit = l.slice(2); continue; }
-      if (/(^|\/)\.env(\.(?!example|sample|template|dist)[\w-]+)?$/.test(l)) out.push({ rule: 'DUR021', file: l, detail: `ajouté dans le commit ${commit}` });
+      if (/(^|\/)\.env(\.(?!example|sample|template|dist)[\w-]+)?$/.test(l)) out.push({ rule: 'DUR021', file: l, detail: t(`ajouté dans le commit ${commit}`, `added in commit ${commit}`) });
     }
   }
   const log = spawnSync('git', ['log', '--all', '-p', '--no-color', '--no-ext-diff', '-U0', '--format=@@%h'], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
@@ -336,12 +366,12 @@ export function scanGitHistory(root) {
     if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ (b\/)?/, ''); continue; }
     if (!l.startsWith('+') || l.startsWith('+++') || SKIP.test(file) || TEST.test(file) || /\.(md|lock)$|lock\.json$/.test(file)) continue;
     if (/example|exemple|dummy|factice|placeholder|xxxx|<[^>]+>/i.test(l)) continue;
-    for (const [nom, re] of HISTORY_PATTERNS) {
+    for (const [nom, nomEn, re] of HISTORY_PATTERNS) {
       if (!re.test(l)) continue;
       const k = `${nom}:${file}`;
       if (seen.has(k)) break;
       seen.add(k);
-      out.push({ rule: 'DUR020', file, detail: `${nom}, commit ${commit} (valeur masquée)` });
+      out.push({ rule: 'DUR020', file, detail: t(`${nom}, commit ${commit} (valeur masquée)`, `${nomEn}, commit ${commit} (value hidden)`) });
       break;
     }
   }
@@ -354,11 +384,11 @@ export function writeHardeningSarif(root, outFile) {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json', version: '2.1.0',
     runs: [{
       tool: { driver: { name: 'kit-durcissement', informationUri: 'https://github.com/Chouchoula/kit-vibe-agentique',
-        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: r.text }, defaultConfiguration: { level: r.level },
+        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: t(r.text, r.en) }, defaultConfiguration: { level: r.level },
           properties: { 'security-severity': r.severity, ...(r.category ? { category: r.category } : {}), tags: ['security', 'hardening', `point-${r.point}`] } })) } },
       results: findings.map((f) => {
         const r = BY_ID[f.rule];
-        return { ruleId: f.rule, level: r.level, message: { text: f.detail ? `${r.text} (${f.detail})` : r.text },
+        return { ruleId: f.rule, level: r.level, message: { text: f.detail ? `${t(r.text, r.en)} (${f.detail})` : t(r.text, r.en) },
           ...(r.category ? { properties: { category: r.category } } : {}),
           locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: f.line } } }] };
       }),

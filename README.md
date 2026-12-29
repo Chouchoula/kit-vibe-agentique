@@ -43,7 +43,7 @@ Most agent collections are folders of prompts. This one is an **operating system
 | Security gate | none | ✅ local CLI + Claude Code hook before `git push` + GitHub Actions |
 | Security levels | none | ✅ L1 / L2 / L3 mapped to OWASP ASVS 5.0, SAMM 2.0, NIST SSDF 1.1 |
 | Secrets protection | none | ✅ `.env` / keys denied, `git push --force` refused, `curl \| sh` refused |
-| Validated & tested | rarely | ✅ `kit validate` + 56 automated tests on Linux, macOS, Windows |
+| Validated & tested | rarely | ✅ `kit validate` + 58 automated tests on Linux, macOS, Windows |
 | Design quality | generic "AI look" | ✅ design team + Impeccable, UI UX Pro Max, Anthropic frontend-design, Vercel guidelines |
 | Dependencies | varies | ✅ core needs only Node.js ≥ 18 (UI UX Pro Max search uses Python 3) |
 

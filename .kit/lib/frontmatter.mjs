@@ -1,5 +1,7 @@
 // Analyse et écriture d'un en-tête YAML simple (sous-ensemble suffisant pour le kit).
 // Valeurs prises en charge : chaînes, booléens, nombres, listes [a, b] ou listes "- item".
+import { t } from './util.mjs';
+
 
 function scalar(raw) {
   const v = raw.trim();
@@ -49,7 +51,7 @@ export function parseFrontmatter(text) {
       continue;
     }
     const m = line.match(/^([A-Za-z0-9_-]+):\s?(.*)$/);
-    if (!m) throw new Error(`Ligne d'en-tête illisible : "${line}"`);
+    if (!m) throw new Error(t(`Ligne d'en-tête illisible : "${line}"`, `Unreadable header line: "${line}"`));
     lastKey = m[1];
     blockScalar = null;
     const raw = m[2].trim();

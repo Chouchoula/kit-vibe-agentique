@@ -2,7 +2,7 @@
 // à partir d'une source unique : .kit/agents, .kit/commands et .agents/skills.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, KIT_DIR, readText, writeText, listFiles, listDirs, walk, rel, log } from './util.mjs';
+import { ROOT, KIT_DIR, readText, writeText, listFiles, listDirs, walk, rel, log, t as tr } from './util.mjs';
 import { parseFrontmatter, stringifyFrontmatter } from './frontmatter.mjs';
 
 // Langue des agents, commandes et skills du kit : « fr » (source) ou « en » (.kit/i18n/en).
@@ -373,7 +373,8 @@ export function build({ quiet = false } = {}) {
   }
   if (!quiet) {
     const agents = loadAgents().length;
-    log.ok(`${agents} agents × 3 formats, ${loadCommands().length} commandes × 2 formats, ${loadSkills().length} skills copiées dans .claude/skills${isKitRepo() ? ', inventaire mis à jour' : ''}.`);
+    log.ok(tr(`${agents} agents × 3 formats, ${loadCommands().length} commandes × 2 formats, ${loadSkills().length} skills copiées dans .claude/skills${isKitRepo() ? ', inventaire mis à jour' : ''}.`,
+      `${agents} agents × 3 formats, ${loadCommands().length} commands × 2 formats, ${loadSkills().length} skills copied to .claude/skills${isKitRepo() ? ', inventory updated' : ''}.`));
   }
   return outputs;
 }
@@ -383,10 +384,10 @@ export function diffOutputs() {
   const outputs = computeOutputs();
   const problems = [];
   for (const [p, content] of outputs) {
-    if (!fs.existsSync(p)) { problems.push(`manquant : ${rel(p)}`); continue; }
+    if (!fs.existsSync(p)) { problems.push(tr(`manquant : ${rel(p)}`, `missing: ${rel(p)}`)); continue; }
     const expected = typeof content === 'string' ? content : fs.readFileSync(content.copy, 'utf8');
-    if (readText(p) !== expected.replace(/\r\n/g, '\n')) problems.push(`obsolète : ${rel(p)}`);
+    if (readText(p) !== expected.replace(/\r\n/g, '\n')) problems.push(tr(`obsolète : ${rel(p)}`, `out of date: ${rel(p)}`));
   }
-  for (const f of ownedGeneratedFiles()) if (!outputs.has(f)) problems.push(`orphelin : ${rel(f)}`);
+  for (const f of ownedGeneratedFiles()) if (!outputs.has(f)) problems.push(tr(`orphelin : ${rel(f)}`, `orphan: ${rel(f)}`));
   return problems;
 }

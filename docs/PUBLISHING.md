@@ -20,10 +20,13 @@ Le paquet est prêt : `bin`, liste des fichiers publiés, vérifications automat
    `npm publish` relance d'abord `build`, `validate` et les tests ; s'ils échouent, rien n'est publié.
 3. Vérifie : `npx kit-vibe-agentique@latest version`.
 
-## Versions suivantes
-1. Mets à jour `CHANGELOG.md` (le test « paquet npm » vérifie que la version y figure).
-2. `npm version minor` (ou `patch` / `major`) : change la version et crée le tag Git.
-3. `git push --follow-tags` puis `npm publish`.
+## Versions suivantes (depuis GitHub, sans ordinateur ni jeton)
+Le workflow `.github/workflows/publier-npm.yml` met la version en attente sur npm ; le mainteneur l'approuve ensuite avec sa double authentification.
 
-## Publier automatiquement depuis GitHub (facultatif)
-Plus tard, tu peux publier à chaque release GitHub avec la « publication de confiance » (Trusted Publishing) de npm, sans jeton à stocker : sur npmjs.com, Package → Settings → Trusted Publisher → GitHub Actions, puis un workflow qui lance `npm publish --provenance`. Le badge « provenance » rassure les utilisateurs sur l'origine du paquet.
+**Une seule fois** : sur npmjs.com, page du paquet → Settings → Trusted Publisher → GitHub Actions, avec `Chouchoula`, `kit-vibe-agentique` et `publier-npm.yml`. Ne pas cocher `npm publish` : la mise en attente suffit. npm annule cette configuration si aucune publication ne réussit dans les 2 jours.
+
+**À chaque version**
+1. `CHANGELOG.md` et `version` de `package.json` à jour (un test vérifie qu'ils correspondent).
+2. GitHub → Actions → « Publier sur npm » → Run workflow.
+3. npmjs.com → Staged Packages → approuver.
+4. Vérifier : `npx kit-vibe-agentique@latest version`.

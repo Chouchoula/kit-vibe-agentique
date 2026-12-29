@@ -4,6 +4,7 @@
 // classées comme secrets et donc bloquantes. Voir la skill emails-transactionnels.
 import fs from 'node:fs';
 import path from 'node:path';
+import { t } from './util.mjs';
 
 const EXT = /\.(m?[jt]sx?|cjs|vue|svelte|astro|py|php|rb|go|java|kt|kts|swift|dart|cs)$|(^|[\\/])\.env(\.[\w-]+)?$/i;
 const SKIP = /(^|[\\/])(node_modules|\.git|dist|build|out|\.next|\.nuxt|\.expo|vendor|coverage|\.kit|\.agents|\.claude|\.codex|\.github|security|docs|strix_runs|Pods|\.dart_tool)([\\/]|$)/;
@@ -24,15 +25,20 @@ const TOKEN_CONTEXT = /token|jeton|reset|verify|otp|code|magic|invit/i;
 
 export const RULES = [
   { id: 'MAIL001', name: 'cle-envoi-cote-client', severity: '9.0', level: 'error', category: 'secret',
-    text: 'Clé d\'API d\'un fournisseur d\'envoi d\'e-mails (Resend, SendGrid, Mailgun, Brevo…) dans du code client : n\'importe qui peut envoyer des e-mails en votre nom. La révoquer et envoyer depuis le serveur.' },
+    text: 'Clé d\'API d\'un fournisseur d\'envoi d\'e-mails (Resend, SendGrid, Mailgun, Brevo…) dans du code client : n\'importe qui peut envoyer des e-mails en votre nom. La révoquer et envoyer depuis le serveur.',
+    en: "Email provider API key (Resend, SendGrid, Mailgun, Brevo…) in client code: anyone can send emails in your name. Revoke it and send from the server." },
   { id: 'MAIL002', name: 'cle-envoi-dans-variable-publique', severity: '8.0', level: 'error', category: 'secret',
-    text: 'Variable d\'environnement publique (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) contenant une clé ou un mot de passe d\'envoi d\'e-mails : sa valeur sera intégrée au code envoyé au client.' },
+    text: 'Variable d\'environnement publique (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) contenant une clé ou un mot de passe d\'envoi d\'e-mails : sa valeur sera intégrée au code envoyé au client.',
+    en: "Public environment variable (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_…) holding an email sending key or password: its value will be bundled into the code sent to the client." },
   { id: 'MAIL003', name: 'lien-construit-depuis-host', severity: '7.0', level: 'error',
-    text: 'Lien d\'e-mail (réinitialisation, vérification, invitation) construit à partir de l\'en-tête Host de la requête : un attaquant peut faire envoyer un lien vers son propre domaine et voler le jeton. Utiliser une adresse de base fixée en configuration (APP_URL).' },
+    text: 'Lien d\'e-mail (réinitialisation, vérification, invitation) construit à partir de l\'en-tête Host de la requête : un attaquant peut faire envoyer un lien vers son propre domaine et voler le jeton. Utiliser une adresse de base fixée en configuration (APP_URL).',
+    en: "Email link (reset, verification, invitation) built from the request's Host header: an attacker can have a link to their own domain sent and steal the token. Use a base address fixed in configuration (APP_URL)." },
   { id: 'MAIL004', name: 'enumeration-de-comptes', severity: '5.0', level: 'warning',
-    text: 'Le parcours « mot de passe oublié » semble répondre différemment quand le compte n\'existe pas : cela révèle quelles adresses ont un compte. Répondre toujours le même message.' },
+    text: 'Le parcours « mot de passe oublié » semble répondre différemment quand le compte n\'existe pas : cela révèle quelles adresses ont un compte. Répondre toujours le même message.',
+    en: "The \"forgot password\" flow seems to answer differently when the account does not exist: it reveals which addresses have an account. Always answer with the same message." },
   { id: 'MAIL005', name: 'jeton-aleatoire-faible', severity: '6.5', level: 'error',
-    text: 'Jeton ou code envoyé par e-mail généré avec un aléa non cryptographique (Math.random, rand…) : il peut être deviné. Utiliser crypto.randomBytes, secrets.token_urlsafe ou équivalent.' },
+    text: 'Jeton ou code envoyé par e-mail généré avec un aléa non cryptographique (Math.random, rand…) : il peut être deviné. Utiliser crypto.randomBytes, secrets.token_urlsafe ou équivalent.',
+    en: "Token or code sent by email generated with non-cryptographic randomness (Math.random, rand…): it can be guessed. Use crypto.randomBytes, secrets.token_urlsafe or equivalent." },
 ];
 
 function walk(dir, root, out = []) {
@@ -89,12 +95,12 @@ export function writeEmailsSarif(root, outFile) {
     version: '2.1.0',
     runs: [{
       tool: { driver: { name: 'kit-emails', informationUri: 'https://github.com/Chouchoula/kit-vibe-agentique',
-        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: r.text },
+        rules: RULES.map((r) => ({ id: r.id, name: r.name, shortDescription: { text: t(r.text, r.en) },
           defaultConfiguration: { level: r.level },
           properties: { 'security-severity': r.severity, ...(r.category ? { category: r.category } : {}), tags: ['security', 'email'] } })) } },
       results: findings.map((f) => {
         const r = RULES.find((x) => x.id === f.rule);
-        return { ruleId: f.rule, level: r.level, message: { text: r.text },
+        return { ruleId: f.rule, level: r.level, message: { text: t(r.text, r.en) },
           ...(r.category ? { properties: { category: r.category } } : {}),
           locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: f.line } } }] };
       }),

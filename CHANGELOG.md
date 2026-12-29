@@ -4,8 +4,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 
 ## [Non publié]
 
+## [4.9.1] — 2026-12-29
+La version anglaise est vraiment en anglais.
+
+### Corrigé
+- **Messages restés en français avec `--lang en`** : tableau de bord (`status`), `doctor`, aide, `security`, `validate`, `new`, `strix`, constats des scanners (paiements, e-mails, durcissement, expérience), refus du hook pour Strix et les agents en lecture seule. Guides `security/*.md`, exemple de constats et workflow GitHub Actions traduits à l'installation.
+- **Liste des 26 points installée** : `/securiser` (`/harden`) renvoyait à `docs/CHECKLIST-SECURITE.md` (`docs/SECURITY-CHECKLIST.md`), absente des projets équipés.
+- **Version affichée** : dans un projet équipé, `version`, `help` donnaient la version du projet, pas celle du kit (fichier `.kit/VERSION`).
+- **DUR009 (Python)** : `max_body_size` de FastAPI et Starlette reconnu ; `limit_upload_size`, qui n'existe pas, ne compte plus ; une limite à `None`, en commentaire ou `client_max_body_size 0` non plus ; lignes d'import ignorées ; projet placé sous un dossier `tests` analysé normalement.
+
 ### Ajouté
-- **Scanner** : DUR009 couvre les téléversements Flask (`request.files`) et FastAPI (`UploadFile`) sans limite de taille dans le projet (`MAX_CONTENT_LENGTH`, `client_max_body_size` ou `limit_upload_size`).
+- **Scanner** : DUR009 couvre les téléversements Flask (`request.files`) et FastAPI (`UploadFile`) sans limite de taille dans le projet. Merci à @dantebo3010 (#11), premier contributeur extérieur.
+- `--lang en` accepté par toutes les commandes (sauf `strix`, qui transmet ses arguments) ; noms anglais des scanners pour `scan --only` (`payments`, `hardening`, `gitleaks-history`) ; `--partial`, `--category`, `--access`.
+- 3 tests, dont un qui refuse tout texte français dans une installation anglaise.
+
+### Modifié
+- Publication npm sans jeton (« Trusted Publisher » par OIDC), toujours soumise à l'approbation du mainteneur.
 
 ### Documentation
 - **Vidéo de démonstration** (installation, `/securiser`, porte de sécurité) en tête des deux README ; mention « une fois le paquet publié sur npm » retirée, nombre de tests à jour.

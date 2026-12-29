@@ -15,7 +15,7 @@ Publishing, pushing (`git push`), merging, deploying, applying a migration to a 
 ## Secrets
 - Never read, display, copy or ask for a secret to be pasted into the conversation.
 - `.env` files, keys and credentials are forbidden to read (`.claude/settings.json`).
-- To connect a service, use a flow that stores the secret in the system keychain (for example the optional Connect Tool skill, see `docs/CONNECT-TOOL.md`), then prove the connection with a real, non-destructive authenticated call.
+- To connect a service, use a flow that stores the secret in the system keychain (for example the optional Connect Tool skill, see https://github.com/Chouchoula/kit-vibe-agentique/blob/main/docs/CONNECT-TOOL.md), then prove the connection with a real, non-destructive authenticated call.
 - Never announce a connection as working without that proof.
 
 ## Security

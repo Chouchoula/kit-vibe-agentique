@@ -21,6 +21,11 @@
 <p align="center"><a href="README.fr.md">🇫🇷 Lire en français</a></p>
 
 <p align="center">
+  <a href="https://youtu.be/SUgIxGKtXP8"><img src="docs/assets/video-demo.png" alt="Watch the demo video: an example shop lets you buy without paying, and the kit finds and fixes it" width="80%"></a>
+</p>
+<p align="center"><b><a href="https://youtu.be/SUgIxGKtXP8">▶ Watch the demo: install it and see it work (2 min 46)</a></b></p>
+
+<p align="center">
   <img src="docs/assets/demo.gif" alt="Demo: the kit's hook refuses cat .env and git push --force, then the security gate blocks git push because of a committed Stripe key, and opens once the key is revoked" width="100%">
 </p>
 <p align="center"><sub>Real output of the kit, replayed by <a href="docs/demo/">docs/demo/run-demo.py</a> (the Stripe key in the scenario is fake).</sub></p>
@@ -38,7 +43,7 @@ Most agent collections are folders of prompts. This one is an **operating system
 | Security gate | none | ✅ local CLI + Claude Code hook before `git push` + GitHub Actions |
 | Security levels | none | ✅ L1 / L2 / L3 mapped to OWASP ASVS 5.0, SAMM 2.0, NIST SSDF 1.1 |
 | Secrets protection | none | ✅ `.env` / keys denied, `git push --force` refused, `curl \| sh` refused |
-| Validated & tested | rarely | ✅ `kit validate` + 25 automated tests on Linux, macOS, Windows |
+| Validated & tested | rarely | ✅ `kit validate` + 56 automated tests on Linux, macOS, Windows |
 | Design quality | generic "AI look" | ✅ design team + Impeccable, UI UX Pro Max, Anthropic frontend-design, Vercel guidelines |
 | Dependencies | varies | ✅ core needs only Node.js ≥ 18 (UI UX Pro Max search uses Python 3) |
 
@@ -46,7 +51,7 @@ Most agent collections are folders of prompts. This one is an **operating system
 
 ## Quick start (2 minutes)
 
-From your project folder, once the package is on npm:
+From your project folder:
 
 ```bash
 npx kit-vibe-agentique init --lang en

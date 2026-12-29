@@ -19,6 +19,11 @@
 <p align="center"><a href="README.md">🇬🇧 Read in English</a></p>
 
 <p align="center">
+  <a href="https://youtu.be/SUgIxGKtXP8"><img src="docs/assets/video-demo.png" alt="Voir la vidéo de démonstration : une boutique d'exemple laisse acheter sans payer, le kit trouve la faille et la corrige" width="80%"></a>
+</p>
+<p align="center"><b><a href="https://youtu.be/SUgIxGKtXP8">▶ Voir la démo : installation et fonctionnement (2 min 46, en anglais)</a></b></p>
+
+<p align="center">
   <img src="docs/assets/demo-fr.gif" alt="Démo : le hook du kit refuse cat .env et git push --force, puis la porte de sécurité bloque git push à cause d'une clé Stripe enregistrée dans le code, et s'ouvre une fois la clé révoquée" width="100%">
 </p>
 <p align="center"><sub>Vraie sortie du kit, rejouée par <a href="docs/demo/">docs/demo/run-demo.py</a> (la clé Stripe du scénario est factice).</sub></p>
@@ -34,13 +39,13 @@
 | Porte de sécurité | aucune | ✅ CLI local + hook Claude Code avant `git push` + GitHub Actions |
 | Niveaux de sécurité | aucun | ✅ L1 / L2 / L3 alignés OWASP ASVS 5.0, SAMM 2.0, NIST SSDF 1.1 |
 | Protection des secrets | aucune | ✅ `.env` et clés interdits en lecture, `git push --force` et `curl \| sh` refusés |
-| Validé et testé | rarement | ✅ `kit validate` + 25 tests automatiques sous Linux, macOS et Windows |
+| Validé et testé | rarement | ✅ `kit validate` + 56 tests automatiques sous Linux, macOS et Windows |
 | Qualité du design | « look IA » générique | ✅ équipe design + Impeccable, UI UX Pro Max, frontend-design d'Anthropic, règles d'interface de Vercel |
 | Dépendances | variables | ✅ le cœur n'exige que Node.js ≥ 18 (la recherche UI UX Pro Max utilise Python 3) |
 
 ## Démarrage rapide
 
-Depuis le dossier de ton projet, une fois le paquet publié sur npm :
+Depuis le dossier de ton projet :
 
 ```bash
 npx kit-vibe-agentique init

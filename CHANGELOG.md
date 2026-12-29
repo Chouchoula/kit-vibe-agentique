@@ -7,6 +7,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 ### Ajouté
 - **Scanner** : DUR009 couvre les téléversements Flask (`request.files`) et FastAPI (`UploadFile`) sans limite de taille dans le projet (`MAX_CONTENT_LENGTH`, `client_max_body_size` ou `limit_upload_size`).
 
+### Documentation
+- **Vidéo de démonstration** (installation, `/securiser`, porte de sécurité) en tête des deux README ; mention « une fois le paquet publié sur npm » retirée, nombre de tests à jour.
+
 ## [4.9.0] — 2026-12-23
 Accueil des contributeurs.
 

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kit-vibe-agentique — 26 agents IA et 62 skills pour Claude Code, Codex et Copilot</title>
+<meta name="description" content="Kit gratuit et open source : une équipe de développement, une équipe design et une équipe sécurité d'agents IA pour Claude Code, Codex et GitHub Copilot. 26 agents, 62 skills, une porte de sécurité OWASP qui bloque vraiment. En français et en anglais.">
+<meta name="keywords" content="Claude Code, Codex, GitHub Copilot, agents IA, skills, sous-agents, vibe coding, sécurité, OWASP ASVS, DevSecOps, design UI UX, kit en français">
+<meta name="author" content="Chouchoula">
+<link rel="canonical" href="https://chouchoula.github.io/kit-vibe-agentique/">
+<link rel="alternate" hreflang="fr" href="https://chouchoula.github.io/kit-vibe-agentique/">
+<link rel="alternate" hreflang="en" href="https://chouchoula.github.io/kit-vibe-agentique/en/">
+<link rel="alternate" hreflang="x-default" href="https://chouchoula.github.io/kit-vibe-agentique/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="kit-vibe-agentique">
+<meta property="og:title" content="kit-vibe-agentique — une équipe d'agents IA pour Claude Code, Codex et Copilot">
+<meta property="og:description" content="26 agents, 62 skills et une porte de sécurité qui bloque vraiment. Gratuit, open source, en français et en anglais.">
+<meta property="og:url" content="https://chouchoula.github.io/kit-vibe-agentique/">
+<meta property="og:image" content="https://chouchoula.github.io/kit-vibe-agentique/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chouchoula.github.io/kit-vibe-agentique/assets/social-preview.png">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 44V20h6v9l9-9h8L30 31l12 13h-8l-10-11v11z' fill='%2322d3ee'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "kit-vibe-agentique",
+  "description": "26 agents IA et 62 skills pour Claude Code, Codex et GitHub Copilot : développement, design, contrôle de sécurité en 26 points et porte de livraison qui bloque vraiment.",
+  "url": "https://chouchoula.github.io/kit-vibe-agentique/",
+  "codeRepository": "https://github.com/Chouchoula/kit-vibe-agentique",
+  "programmingLanguage": "JavaScript",
+  "runtimePlatform": "Node.js 18+",
+  "license": "https://opensource.org/licenses/MIT",
+  "inLanguage": ["fr", "en"],
+  "author": {"@type": "Person", "name": "Chouchoula", "url": "https://github.com/Chouchoula"},
+  "keywords": "Claude Code, Codex, GitHub Copilot, AI agents, agent skills, OWASP, DevSecOps, vibe coding"
+}
+</script>
+<style>
+:root{--bg:#0b1120;--panel:#111a2e;--line:#1f2b45;--text:#e5e9f2;--muted:#9aa6bf;--cyan:#22d3ee;--violet:#a78bfa;--green:#4ade80;--radius:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--cyan)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-.01em}
+.brand span{color:var(--cyan)}
+nav.top a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:15px}
+nav.top a:hover{color:var(--text)}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.eyebrow{color:var(--cyan);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.025em;margin:0 0 18px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:19px;margin:0 0 26px;max-width:36em}
+.cmd{display:flex;align-items:center;gap:10px;background:#060b16;border:1px solid var(--line);border-radius:10px;padding:12px 12px 12px 16px;font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-width:440px}
+.cmd code{flex:1;color:var(--green);overflow-x:auto;white-space:nowrap}
+.cmd button{background:var(--line);color:var(--text);border:0;border-radius:7px;padding:7px 12px;font:600 13px system-ui,sans-serif;cursor:pointer;min-height:36px}
+.cmd button:hover{background:#2b3a5c}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;min-height:46px}
+.btn.primary{background:var(--cyan);color:#04131a}
+.btn.primary:hover{background:#67e8f9}
+.btn.ghost{border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--muted)}
+.video{display:block;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);position:relative;box-shadow:0 30px 60px -30px rgba(34,211,238,.35)}
+.video img{display:block;width:100%;height:auto}
+.video span{position:absolute;left:14px;bottom:14px;background:rgba(6,11,22,.85);color:var(--text);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:20px 0 70px}
+.stats div{background:var(--panel);padding:20px 18px}
+.stats b{display:block;font-size:30px;letter-spacing:-.02em}
+.stats small{color:var(--muted);font-size:14px}
+section{margin:0 0 76px}
+h2{font-size:clamp(25px,3.4vw,34px);letter-spacing:-.02em;line-height:1.15;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:44em}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15.5px}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card li{margin:4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:12px}
+.t-dev{background:rgba(34,211,238,.12);color:var(--cyan)}
+.t-des{background:rgba(167,139,250,.14);color:var(--violet)}
+.t-sec{background:rgba(74,222,128,.12);color:var(--green)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.split img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line)}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:10px 0 10px 30px;border-bottom:1px solid var(--line);position:relative}
+.checks li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px}
+td:last-child{color:var(--text)}
+td:nth-child(2){color:var(--muted)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--cyan);font-weight:700;margin-bottom:12px}
+.steps code,.inline{font:14px ui-monospace,Menlo,Consolas,monospace;background:#060b16;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--green);word-break:break-word}
+.note{border-left:3px solid var(--violet);padding:4px 0 4px 16px;color:var(--muted);font-size:15.5px}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--muted)}
+@media (max-width:860px){.hero,.split{grid-template-columns:1fr}.teams,.steps{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav.top a.hide-s{display:none}.hero{padding-top:28px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./">kit-vibe-<span>agentique</span></a>
+  <nav class="top" aria-label="Navigation principale">
+    <a class="hide-s" href="#equipes">Les équipes</a>
+    <a class="hide-s" href="#securite">Sécurité</a>
+    <a href="en/" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Chouchoula/kit-vibe-agentique">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <p class="eyebrow">Gratuit · open source · licence MIT</p>
+    <h1>Une vraie équipe d'agents IA pour <em>Claude Code, Codex et Copilot</em></h1>
+    <p class="lead">Développement, design et sécurité : 26 agents spécialisés et 62 skills s'installent dans ton projet en une commande, avec une porte de sécurité qui bloque vraiment une livraison dangereuse.</p>
+    <div class="cmd">
+      <code id="cmd">npx kit-vibe-agentique init</code>
+      <button type="button" data-copy="cmd" aria-label="Copier la commande d'installation">Copier</button>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/Chouchoula/kit-vibe-agentique">⭐ Voir sur GitHub</a>
+      <a class="btn ghost" href="#demarrer">Démarrer en 2 minutes</a>
+    </div>
+  </div>
+  <a class="video" href="https://youtu.be/SUgIxGKtXP8">
+    <img src="assets/video-demo.png" width="1280" height="720" alt="Vidéo de démonstration : une boutique d'exemple laisse acheter sans payer, le kit trouve la faille et la corrige">
+    <span>▶ Voir la démo (2 min 46, en anglais)</span>
+  </a>
+</div>
+
+<div class="stats" role="list">
+  <div role="listitem"><b>26</b><small>agents spécialisés</small></div>
+  <div role="listitem"><b>62</b><small>skills</small></div>
+  <div role="listitem"><b>3</b><small>outils : Claude Code, Codex, Copilot</small></div>
+  <div role="listitem"><b>FR / EN</b><small>installation en français ou en anglais</small></div>
+</div>
+
+<section id="equipes">
+  <h2>Trois équipes qui travaillent ensemble</h2>
+  <p class="sub">Un orchestrateur découpe ta demande, la confie aux bons spécialistes, fait relire le travail et le passe à la porte de sécurité avant de te le rendre.</p>
+  <div class="teams">
+    <article class="card">
+      <span class="tag t-dev">Développement</span>
+      <h3>Construire</h3>
+      <p>Des agents qui écrivent du code testé, par petites étapes.</p>
+      <ul><li>Architecte et décisions documentées</li><li>Backend, API, web et mobile</li><li>Base de données et migrations réversibles</li><li>Tests et relecture indépendante</li></ul>
+    </article>
+    <article class="card">
+      <span class="tag t-des">Design</span>
+      <h3>Rendre agréable</h3>
+      <p>Fini le « look IA » générique : une direction artistique et une note sur 100.</p>
+      <ul><li>Parcours UX, interfaces web et mobiles</li><li>Textes d'interface clairs</li><li>Impeccable, UI UX Pro Max, frontend-design</li><li>Tests d'expérience utilisateur automatiques</li></ul>
+    </article>
+    <article class="card">
+      <span class="tag t-sec">Sécurité</span>
+      <h3>Protéger</h3>
+      <p>Des auditeurs en lecture seule, alignés sur OWASP ASVS 5.0, SAMM 2.0 et NIST SSDF 1.1.</p>
+      <ul><li>Secrets, dépendances, API, base de données</li><li>Contrôle de sécurité en 26 points</li><li>Paiements, e-mails, connexion, fichiers</li><li>Rapport fondé sur des preuves</li></ul>
+    </article>
+  </div>
+</section>
+
+<section id="securite">
+  <div class="split">
+    <div>
+      <h2>Une porte de sécurité qui bloque vraiment</h2>
+      <p class="sub">Avant chaque <span class="inline">git push</span>, le kit analyse ton projet. Une clé secrète oubliée dans le code ou une faille critique confirmée arrête la livraison.</p>
+      <ul class="checks">
+        <li>Lecture des fichiers <span class="inline">.env</span> et des clés refusée aux agents</li>
+        <li><span class="inline">git push --force</span> et <span class="inline">curl | sh</span> refusés</li>
+        <li>Scanners intégrés : paiements, e-mails, 21 règles de durcissement</li>
+        <li>Niveaux L1, L2, L3 selon ton application</li>
+      </ul>
+    </div>
+    <img src="assets/demo-fr.gif" width="1000" height="600" loading="lazy" alt="Démo : le kit refuse cat .env et git push --force, puis bloque git push à cause d'une clé Stripe laissée dans le code, et laisse passer une fois la clé révoquée">
+  </div>
+</section>
+
+<section>
+  <h2>Pourquoi ce kit plutôt qu'un pack de prompts ?</h2>
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">Pack de prompts classique</th><th scope="col">kit-vibe-agentique</th></tr></thead>
+    <tbody>
+      <tr><td>Outils pris en charge</td><td>un seul</td><td>Claude Code, Codex et Copilot à partir d'une seule source</td></tr>
+      <tr><td>Agents d'audit</td><td>« merci de ne rien modifier »</td><td>vraiment en lecture seule (outils restreints, garde-fou)</td></tr>
+      <tr><td>Porte de sécurité</td><td>aucune</td><td>en local, avant <span class="inline">git push</span> et dans GitHub Actions</td></tr>
+      <tr><td>Tests</td><td>rarement</td><td>tests automatiques sous Linux, macOS et Windows</td></tr>
+      <tr><td>Dépendances</td><td>variables</td><td>seulement Node.js 18 ou plus</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="demarrer">
+  <h2>Démarrer en 2 minutes</h2>
+  <p class="sub">Il te faut Node.js 18 ou plus et un outil d'IA pour coder.</p>
+  <div class="steps">
+    <div class="card"><h3>Installer</h3><p>Dans le dossier de ton projet :</p><code>npx kit-vibe-agentique init</code></div>
+    <div class="card"><h3>Ouvrir</h3><p>Ouvre ton projet dans Claude Code, Codex ou GitHub Copilot.</p></div>
+    <div class="card"><h3>Demander</h3><p>Tape <code>/demarrer</code>, puis décris ce que tu veux construire, en français.</p></div>
+  </div>
+  <p class="note" style="margin-top:24px">Version anglaise : ajoute <span class="inline">--lang en</span>. Le kit n'écrase jamais tes fichiers : s'ils existent déjà, il dépose une version à côté. Plus de détails dans le <a href="https://github.com/Chouchoula/kit-vibe-agentique/blob/main/README.fr.md">guide complet</a>.</p>
+</section>
+
+<section>
+  <h2>Limites assumées</h2>
+  <p class="sub">Les agents et les scanners peuvent se tromper ou manquer des problèmes. Le kit ne déclare jamais une application « certifiée », « conforme » ou « sécurisée » : il t'aide à trouver et corriger les failles, il ne remplace pas une relecture humaine.</p>
+</section>
+
+<section>
+  <h2>Contribuer</h2>
+  <p class="sub">Aucune expérience n'est nécessaire : une faute corrigée, un cas de test ou une traduction est une vraie contribution. Le français et l'anglais sont bienvenus.</p>
+  <div class="ctas"><a class="btn ghost" href="https://github.com/Chouchoula/kit-vibe-agentique/blob/main/CONTRIBUTING.fr.md">Guide de contribution</a><a class="btn ghost" href="https://github.com/Chouchoula/kit-vibe-agentique/labels/good%20first%20issue">Premières tâches</a></div>
+</section>
+</main>
+
+<footer>
+  <span>kit-vibe-agentique · licence MIT · par <a href="https://github.com/Chouchoula">Chouchoula</a></span>
+  <span><a href="en/" hreflang="en" lang="en">English version</a> · <a href="https://github.com/Chouchoula/kit-vibe-agentique">Code source</a></span>
+</footer>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=document.getElementById(b.getAttribute('data-copy')).textContent,label=b.textContent;
+    function done(ok){b.textContent=ok?(document.documentElement.lang==='fr'?'Copié':'Copied'):label;setTimeout(function(){b.textContent=label},1800)}
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)})}else{done(false)}
+  });
+});
+</script>
+</body>
+</html>

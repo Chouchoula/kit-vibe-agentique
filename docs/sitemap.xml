@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://chouchoula.github.io/kit-vibe-agentique/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chouchoula.github.io/kit-vibe-agentique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://chouchoula.github.io/kit-vibe-agentique/en/"/>
+  </url>
+  <url>
+    <loc>https://chouchoula.github.io/kit-vibe-agentique/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chouchoula.github.io/kit-vibe-agentique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://chouchoula.github.io/kit-vibe-agentique/en/"/>
+  </url>
+</urlset>

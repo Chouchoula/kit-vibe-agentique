@@ -4,6 +4,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versions : 
 
 ## [Non publié]
 
+### Documentation
+- **Site du kit (GitHub Pages)** : page d'accueil en français (`docs/index.html`) et en anglais (`docs/en/index.html`), avec description pour les moteurs de recherche, aperçu pour les réseaux sociaux, `sitemap.xml` et `.nojekyll` ; lien vers le site en tête des deux README.
+
 ## [4.9.1] — 2026-12-29
 La version anglaise est vraiment en anglais.
 

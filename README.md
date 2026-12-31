@@ -18,7 +18,7 @@
   26 specialised agents · 62 skills (incl. Impeccable, UI UX Pro Max, Strix &amp; founder-skill) · 17 slash commands · a security gate that actually blocks · automatic user-experience tests.
 </p>
 
-<p align="center"><a href="README.fr.md">🇫🇷 Lire en français</a></p>
+<p align="center"><a href="https://chouchoula.github.io/kit-vibe-agentique/en/">🌐 Website</a> · <a href="README.fr.md">🇫🇷 Lire en français</a></p>
 
 <p align="center">
   <a href="https://youtu.be/SUgIxGKtXP8"><img src="docs/assets/video-demo.png" alt="Watch the demo video: an example shop lets you buy without paying, and the kit finds and fixes it" width="80%"></a>
